@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -69,7 +70,7 @@ function StatusIcon({ status }: { status: string }) {
   }
 
   if (status === "current") {
-    return <Sparkles className="h-5 w-5 text-violet-300" />;
+    return <Sparkles className="h-5 w-5 text-[#d6bc87]" />;
   }
 
   return <CalendarDays className="h-5 w-5 text-slate-500" />;
@@ -124,8 +125,20 @@ function CalendlyButton({ className = "" }: { className?: string }) {
 }
 
 export default function TaxOpportunityScanThankYouPage() {
+  const [rating, setRating] = useState<number | null>(null);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("unity-assessment-rating");
+      if (raw !== null && /^\d+$/.test(raw)) {
+        const value = Number(raw);
+        if (value >= 0 && value <= 135) setRating(value);
+      }
+    } catch { /* Confirmation remains available without storage. */ }
+  }, []);
+  const score = rating === null ? null : Math.round(rating / 135 * 100);
+  const label = rating === null ? "Advisor review pending" : rating >= 90 ? "Very high planning potential" : rating >= 65 ? "High planning potential" : rating >= 40 ? "Moderate planning potential" : "Early planning review";
   return (
-    <main className="min-h-screen bg-[#050816] px-6 py-10 text-white">
+    <main className="min-h-screen bg-[#10243b] px-6 py-10 text-white">
       <div className="mx-auto max-w-6xl">
         <section className="rounded-[2rem] border border-slate-800 bg-slate-950/80 p-8 shadow-2xl shadow-black/30">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
@@ -134,7 +147,7 @@ export default function TaxOpportunityScanThankYouPage() {
                 Assessment Complete
               </p>
 
-              <h1 className="mt-4 max-w-4xl text-4xl font-black tracking-tight text-white md:text-6xl">
+              <h1 className="mt-4 max-w-4xl font-serif text-4xl font-normal tracking-tight text-white md:text-6xl">
                 Your Tax Opportunity Scan has been received.
               </h1>
 
@@ -163,17 +176,16 @@ export default function TaxOpportunityScanThankYouPage() {
                   <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-300">
                     Preliminary Score
                   </p>
-                  <p className="text-4xl font-black text-white">91/100</p>
+                  <p className="text-4xl font-black text-white">{score === null ? "Pending" : `${score}/100`}</p>
                 </div>
               </div>
 
               <div className="mt-6 h-4 overflow-hidden rounded-full border border-slate-800 bg-slate-950">
-                <div className="h-full w-[91%] rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-emerald-400" />
+                <div className="h-full rounded-full bg-[#d6bc87]" style={{ width: `${score ?? 0}%` }} />
               </div>
 
               <p className="mt-4 text-sm font-bold leading-6 text-emerald-100/80">
-                High planning potential. This is not a guarantee of savings, but
-                it indicates that your situation may warrant a deeper review.
+                {label}. This preliminary questionnaire rating is not a measure or guarantee of tax savings. An advisor will review your responses.
               </p>
             </div>
           </div>
