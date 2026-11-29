@@ -143,13 +143,13 @@ function getOpportunityTone(score: number | null) {
   const value = score ?? 0;
 
   if (value >= 130)
-    return "border-violet-500/40 bg-violet-500/10 text-violet-300";
+    return "border-violet-500/40 bg-violet-500/10 text-[#d6bc87]";
   if (value >= 100)
     return "border-emerald-500/40 bg-emerald-500/10 text-emerald-300";
-  if (value >= 70) return "border-blue-500/40 bg-blue-500/10 text-blue-300";
+  if (value >= 70) return "border-[#d6bc87]/40 bg-[#d6bc87]/10 text-[#d6bc87]";
   if (value >= 40)
     return "border-orange-500/40 bg-orange-500/10 text-orange-300";
-  return "border-slate-700 bg-slate-900 text-slate-300";
+  return "border-slate-700 bg-[#1b334d] text-slate-300";
 }
 
 function getStatusLabel(status: string | null) {
@@ -165,11 +165,11 @@ function getStatusTone(status: string | null) {
 
   if (value === "client") return "border-emerald-500/40 bg-emerald-500/10 text-emerald-300";
   if (["proposal", "discovery", "scheduled", "contacted"].includes(value)) {
-    return "border-blue-500/40 bg-blue-500/10 text-blue-300";
+    return "border-[#d6bc87]/40 bg-[#d6bc87]/10 text-[#d6bc87]";
   }
-  if (value === "reviewing") return "border-violet-500/40 bg-violet-500/10 text-violet-300";
+  if (value === "reviewing") return "border-violet-500/40 bg-violet-500/10 text-[#d6bc87]";
   if (["closed", "archived"].includes(value)) {
-    return "border-slate-700 bg-slate-900 text-slate-400";
+    return "border-slate-700 bg-[#1b334d] text-slate-400";
   }
 
   return "border-orange-500/40 bg-orange-500/10 text-orange-300";
@@ -252,6 +252,9 @@ function getProjectedAnnualRevenue(score: number | null) {
 }
 
 function getNextBestAction(lead: Lead) {
+  const stage = lead.status || "new";
+  const actions: Record<string,string> = {archived:"Archived — no outreach required.",closed:"Closed — no active follow-up.",client:"Review ongoing client service needs.",proposal:"Confirm scope and proposal decision.",discovery:"Prepare discovery meeting and confirm objectives.",scheduled:"Prepare for the scheduled meeting.",contacted:"Review prior outreach before following up."};
+  if (actions[stage]) return actions[stage];
   const score = lead.lead_score ?? 0;
 
   if (score >= 130) return "Call today and prepare a strategy agenda before the first conversation.";
@@ -262,6 +265,7 @@ function getNextBestAction(lead: Lead) {
 }
 
 function getExecutiveRecommendation(lead: Lead, signals: string[], opportunities: string[]) {
+  if (["archived","closed","client","proposal","discovery","scheduled","contacted"].includes(lead.status || "")) return getNextBestAction(lead);
   const score = lead.lead_score ?? 0;
   const name = getFullName(lead);
   const topOpportunity = opportunities[0] || "tax planning review";
@@ -618,7 +622,7 @@ export default function AssessmentDetailPage() {
         <Header title="Assessment Detail" subtitle="Loading assessment..." />
 
         <div className="px-6 py-8 lg:px-10">
-          <div className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-8 text-slate-400">
+          <div className="rounded-xl border border-white/10 bg-[#162d46] p-8 text-slate-400">
             Loading assessment...
           </div>
         </div>
@@ -637,7 +641,7 @@ export default function AssessmentDetailPage() {
         <div className="px-6 py-8 lg:px-10">
           <Link
             href="/mission-control/assessments"
-            className="inline-flex rounded-2xl bg-blue-600 px-6 py-4 font-black text-white hover:bg-blue-500"
+            className="inline-flex rounded-2xl bg-[#80602c] px-6 py-4 font-black text-white hover:bg-[#92723b]"
           >
             Back to Assessments
           </Link>
@@ -670,7 +674,7 @@ export default function AssessmentDetailPage() {
       />
 
       {toast && (
-        <div className="fixed right-4 top-4 z-50 max-w-sm rounded-2xl border border-blue-500/30 bg-slate-950 px-5 py-4 text-sm font-black text-white shadow-2xl shadow-black/40">
+        <div className="fixed right-4 top-4 z-50 max-w-sm rounded-2xl border border-[#d6bc87]/30 bg-[#162d46] px-5 py-4 text-sm font-black text-white shadow-2xl shadow-black/40">
           {toast.message}
         </div>
       )}
@@ -679,7 +683,7 @@ export default function AssessmentDetailPage() {
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <Link
             href="/mission-control/assessments"
-            className="inline-flex rounded-2xl border border-slate-800 bg-slate-950 px-5 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+            className="inline-flex rounded-2xl border border-white/10 bg-[#162d46] px-5 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
           >
             ← Back to Assessment Center
           </Link>
@@ -688,7 +692,7 @@ export default function AssessmentDetailPage() {
             <button
               type="button"
               onClick={() => copyToClipboard(leadBrief, "Assessment brief copied.")}
-              className="rounded-2xl border border-slate-800 bg-slate-950 px-5 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+              className="rounded-2xl border border-white/10 bg-[#162d46] px-5 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
             >
               Copy Brief
             </button>
@@ -696,7 +700,7 @@ export default function AssessmentDetailPage() {
             <button
               type="button"
               onClick={exportAssessment}
-              className="rounded-2xl border border-slate-800 bg-slate-950 px-5 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+              className="rounded-2xl border border-white/10 bg-[#162d46] px-5 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
             >
               Export CSV
             </button>
@@ -707,22 +711,22 @@ export default function AssessmentDetailPage() {
                 loadLead();
                 loadEmailEvents();
               }}
-              className="rounded-2xl border border-slate-800 bg-slate-950 px-5 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+              className="rounded-2xl border border-white/10 bg-[#162d46] px-5 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
             >
               Refresh
             </button>
           </div>
         </div>
 
-        <section className="mb-8 rounded-[2rem] border border-blue-500/30 bg-blue-500/10 p-6 shadow-2xl shadow-blue-950/20 md:p-7">
+        <section className="mb-8 rounded-xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 p-6 shadow-2xl shadow-blue-950/20 md:p-7">
           <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr] xl:items-stretch">
             <div>
-              <p className="text-sm font-black uppercase tracking-[0.24em] text-blue-300">
-                AI Executive Recommendation
+              <p className="text-sm font-black uppercase tracking-[0.24em] text-[#d6bc87]">
+                Executive recommendation
               </p>
 
-              <h1 className="mt-4 text-3xl font-black tracking-tight text-white md:text-5xl">
-                {opportunityLabel} assessment requiring {priorityScore >= 100 ? "fast follow-up" : "advisor review"}.
+              <h1 className="mt-4 text-3xl font-black tracking-tight text-white md:text-3xl">
+                {["new","reviewing"].includes(currentStatus) ? `${opportunityLabel} assessment requiring ${priorityScore >= 100 ? "fast follow-up" : "advisor review"}.` : `${statusLabel} assessment`}
               </h1>
 
               <p className="mt-5 max-w-4xl text-base font-medium leading-8 text-slate-300 md:text-lg">
@@ -733,12 +737,12 @@ export default function AssessmentDetailPage() {
                 {mailHref ? (
                   <a
                     href={mailHref}
-                    className="rounded-2xl bg-blue-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500"
+                    className="rounded-2xl bg-[#80602c] px-5 py-3 text-sm font-black text-white shadow-lg shadow-blue-950/30 transition hover:bg-[#92723b]"
                   >
                     Email Prospect
                   </a>
                 ) : (
-                  <span className="rounded-2xl border border-slate-800 bg-slate-900 px-5 py-3 text-sm font-black text-slate-600">
+                  <span className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-3 text-sm font-black text-slate-600">
                     No Email
                   </span>
                 )}
@@ -751,7 +755,7 @@ export default function AssessmentDetailPage() {
                     Call Prospect
                   </a>
                 ) : (
-                  <span className="rounded-2xl border border-slate-800 bg-slate-900 px-5 py-3 text-sm font-black text-slate-600">
+                  <span className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-3 text-sm font-black text-slate-600">
                     No Phone
                   </span>
                 )}
@@ -760,7 +764,7 @@ export default function AssessmentDetailPage() {
                   href={calendlyUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-2xl border border-blue-500/30 bg-blue-500/10 px-5 py-3 text-sm font-black text-blue-300 transition hover:border-blue-400 hover:text-blue-200"
+                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-3 text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87]"
                 >
                   Open Calendly
                 </a>
@@ -768,7 +772,7 @@ export default function AssessmentDetailPage() {
                 <button
                   type="button"
                   onClick={() => copyToClipboard(introEmail, "Intro email copied.")}
-                  className="rounded-2xl border border-slate-800 bg-slate-900 px-5 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
                 >
                   Copy Intro Email
                 </button>
@@ -776,7 +780,7 @@ export default function AssessmentDetailPage() {
                 <button
                   type="button"
                   onClick={() => copyToClipboard(callScript, "Call script copied.")}
-                  className="rounded-2xl border border-slate-800 bg-slate-900 px-5 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
                 >
                   Copy Call Script
                 </button>
@@ -784,7 +788,7 @@ export default function AssessmentDetailPage() {
                 <Link
                   href="/mission-control/strategy-builder"
                   onClick={() => saveHandoff("strategy-builder")}
-                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-3 text-sm font-black text-violet-300 transition hover:border-violet-400 hover:text-violet-200"
+                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-3 text-sm font-black text-[#d6bc87] transition hover:border-violet-400 hover:text-[#d6bc87]"
                 >
                   Send to Strategy Builder
                 </Link>
@@ -792,7 +796,7 @@ export default function AssessmentDetailPage() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-              <div className="rounded-[1.5rem] border border-slate-800 bg-slate-950 p-5">
+              <div className="rounded-[1.5rem] border border-white/10 bg-[#162d46] p-5">
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
                   Priority Score
                 </p>
@@ -806,7 +810,7 @@ export default function AssessmentDetailPage() {
                 </div>
               </div>
 
-              <div className="rounded-[1.5rem] border border-slate-800 bg-slate-950 p-5">
+              <div className="rounded-[1.5rem] border border-white/10 bg-[#162d46] p-5">
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
                   Projected Annual Revenue
                 </p>
@@ -818,7 +822,7 @@ export default function AssessmentDetailPage() {
                 </p>
               </div>
 
-              <div className="rounded-[1.5rem] border border-slate-800 bg-slate-950 p-5">
+              <div className="rounded-[1.5rem] border border-white/10 bg-[#162d46] p-5">
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
                   Next Best Action
                 </p>
@@ -830,10 +834,10 @@ export default function AssessmentDetailPage() {
           </div>
         </section>
 
-        <section className="mb-8 rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
+        <section className="mb-8 rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
           <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-blue-300">
+              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
                 Pipeline Status
               </p>
 
@@ -843,13 +847,13 @@ export default function AssessmentDetailPage() {
             </div>
 
             {statusMessage && (
-              <p className="rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 text-sm font-bold text-slate-300">
+              <p className="rounded-2xl border border-white/10 bg-[#1b334d] px-4 py-3 text-sm font-bold text-slate-300">
                 {statusMessage}
               </p>
             )}
           </div>
 
-          <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-8">
+          <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
             {pipelineStages.map((stage) => {
               const isActive = currentStatus === stage.value;
 
@@ -861,8 +865,8 @@ export default function AssessmentDetailPage() {
                   onClick={() => updateStatus(stage.value)}
                   className={`rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                     isActive
-                      ? "border-blue-500 bg-blue-600 text-white shadow-lg shadow-blue-950/30"
-                      : "border-slate-800 bg-slate-900 text-slate-400 hover:border-blue-500 hover:text-white"
+                      ? "border-[#d6bc87] bg-[#80602c] text-white shadow-lg shadow-blue-950/30"
+                      : "border-white/10 bg-[#1b334d] text-slate-400 hover:border-[#d6bc87] hover:text-white"
                   }`}
                 >
                   <p className="text-xs font-black uppercase tracking-[0.18em]">
@@ -878,10 +882,10 @@ export default function AssessmentDetailPage() {
 
         <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
           <section className="space-y-6">
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div>
-                  <p className="text-sm font-black uppercase tracking-[0.22em] text-violet-300">
+                  <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
                     Strategy Brief
                   </p>
 
@@ -893,7 +897,7 @@ export default function AssessmentDetailPage() {
                 <button
                   type="button"
                   onClick={() => copyToClipboard(executiveRecommendation, "Recommendation copied.")}
-                  className="rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-4 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
                 >
                   Copy Recommendation
                 </button>
@@ -914,9 +918,9 @@ export default function AssessmentDetailPage() {
                 {signals.map((signal) => (
                   <div
                     key={signal}
-                    className="rounded-2xl border border-slate-800 bg-slate-900 p-4 text-sm font-black text-white"
+                    className="rounded-2xl border border-white/10 bg-[#1b334d] p-4 text-sm font-black text-white"
                   >
-                    <span className="mr-2 text-blue-300">✓</span>
+                    <span className="mr-2 text-[#d6bc87]">✓</span>
                     {signal}
                   </div>
                 ))}
@@ -925,7 +929,7 @@ export default function AssessmentDetailPage() {
 
             <AdvisorNotes leadId={lead.id} />
 
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div>
                   <p className="text-sm font-black uppercase tracking-[0.22em] text-emerald-300">
@@ -940,15 +944,15 @@ export default function AssessmentDetailPage() {
                 <button
                   type="button"
                   onClick={() => copyToClipboard(firstCallAgenda, "First-call agenda copied.")}
-                  className="rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-4 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
                 >
                   Copy Agenda
                 </button>
               </div>
 
               <div className="mt-6 grid gap-4 lg:grid-cols-3">
-                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-300">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-[#d6bc87]">
                     Intro Email
                   </p>
                   <p className="mt-3 line-clamp-5 whitespace-pre-wrap text-sm font-semibold leading-6 text-slate-400">
@@ -957,13 +961,13 @@ export default function AssessmentDetailPage() {
                   <button
                     type="button"
                     onClick={() => copyToClipboard(introEmail, "Intro email copied.")}
-                    className="mt-4 rounded-2xl border border-slate-700 px-4 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                    className="mt-4 rounded-2xl border border-slate-700 px-4 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
                   >
                     Copy Email
                   </button>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
                   <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-300">
                     Call Script
                   </p>
@@ -973,14 +977,14 @@ export default function AssessmentDetailPage() {
                   <button
                     type="button"
                     onClick={() => copyToClipboard(callScript, "Call script copied.")}
-                    className="mt-4 rounded-2xl border border-slate-700 px-4 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                    className="mt-4 rounded-2xl border border-slate-700 px-4 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
                   >
                     Copy Script
                   </button>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-300">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-[#d6bc87]">
                     First-Call Agenda
                   </p>
                   <p className="mt-3 line-clamp-5 whitespace-pre-wrap text-sm font-semibold leading-6 text-slate-400">
@@ -989,7 +993,7 @@ export default function AssessmentDetailPage() {
                   <button
                     type="button"
                     onClick={() => copyToClipboard(firstCallAgenda, "First-call agenda copied.")}
-                    className="mt-4 rounded-2xl border border-slate-700 px-4 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                    className="mt-4 rounded-2xl border border-slate-700 px-4 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
                   >
                     Copy Agenda
                   </button>
@@ -997,10 +1001,10 @@ export default function AssessmentDetailPage() {
               </div>
             </article>
 
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div>
-                  <p className="text-sm font-black uppercase tracking-[0.22em] text-blue-300">
+                  <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
                     Assessment Summary
                   </p>
 
@@ -1017,18 +1021,18 @@ export default function AssessmentDetailPage() {
                       "Assessment summary copied.",
                     )
                   }
-                  className="rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-4 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
                 >
                   Copy Summary
                 </button>
               </div>
 
-              <div className="mt-6 whitespace-pre-wrap rounded-2xl border border-slate-800 bg-slate-900 p-6 text-sm font-medium leading-7 text-slate-300">
+              <div className="mt-6 whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#1b334d] p-6 text-sm font-medium leading-7 text-slate-300">
                 {lead.biggest_tax_concern || "No assessment summary provided."}
               </div>
             </article>
 
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <p className="text-sm font-black uppercase tracking-[0.22em] text-emerald-300">
                 Likely Planning Opportunities
               </p>
@@ -1037,7 +1041,7 @@ export default function AssessmentDetailPage() {
                 {opportunities.map((opportunity) => (
                   <div
                     key={opportunity}
-                    className="rounded-2xl border border-slate-800 bg-slate-900 p-5"
+                    className="rounded-2xl border border-white/10 bg-[#1b334d] p-5"
                   >
                     <p className="font-black text-white">{opportunity}</p>
                     <p className="mt-2 text-sm leading-6 text-slate-500">
@@ -1051,8 +1055,8 @@ export default function AssessmentDetailPage() {
           </section>
 
           <aside className="space-y-6">
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-blue-300">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
                 One-Click Actions
               </p>
 
@@ -1060,7 +1064,7 @@ export default function AssessmentDetailPage() {
                 <button
                   type="button"
                   onClick={() => copyToClipboard(introEmail, "Intro email copied.")}
-                  className="rounded-2xl border border-blue-500/30 bg-blue-500/10 px-5 py-4 text-left text-sm font-black text-blue-300 transition hover:border-blue-400 hover:text-blue-200"
+                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-4 text-left text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87]"
                 >
                   Copy Intro Email
                 </button>
@@ -1076,7 +1080,7 @@ export default function AssessmentDetailPage() {
                 <button
                   type="button"
                   onClick={() => copyToClipboard(firstCallAgenda, "First-call agenda copied.")}
-                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-4 text-left text-sm font-black text-violet-300 transition hover:border-violet-400 hover:text-violet-200"
+                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-4 text-left text-sm font-black text-[#d6bc87] transition hover:border-violet-400 hover:text-[#d6bc87]"
                 >
                   Copy First-Call Agenda
                 </button>
@@ -1084,7 +1088,7 @@ export default function AssessmentDetailPage() {
                 <Link
                   href="/mission-control/client-copilot"
                   onClick={() => saveHandoff("client-copilot")}
-                  className="rounded-2xl border border-blue-500/30 bg-blue-500/10 px-5 py-4 text-sm font-black text-blue-300 transition hover:border-blue-400 hover:text-blue-200"
+                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-4 text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87]"
                 >
                   Send to Client Copilot
                 </Link>
@@ -1100,7 +1104,7 @@ export default function AssessmentDetailPage() {
                 <Link
                   href="/mission-control/strategy-builder"
                   onClick={() => saveHandoff("strategy-builder")}
-                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-4 text-sm font-black text-violet-300 transition hover:border-violet-400 hover:text-violet-200"
+                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-4 text-sm font-black text-[#d6bc87] transition hover:border-violet-400 hover:text-[#d6bc87]"
                 >
                   Build Strategy
                 </Link>
@@ -1108,15 +1112,15 @@ export default function AssessmentDetailPage() {
                 <button
                   type="button"
                   onClick={() => copyToClipboard(leadBrief, "Full assessment brief copied.")}
-                  className="rounded-2xl border border-slate-800 bg-slate-900 px-5 py-4 text-left text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-4 text-left text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
                 >
                   Copy Full Brief
                 </button>
               </div>
             </article>
 
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-blue-300">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
                 Contact
               </p>
 
@@ -1150,13 +1154,13 @@ export default function AssessmentDetailPage() {
               </div>
             </article>
 
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <p className="text-sm font-black uppercase tracking-[0.22em] text-orange-300">
                 Financial Snapshot
               </p>
 
               <div className="mt-5 grid gap-4">
-                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
                   <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                     Household Income
                   </p>
@@ -1165,7 +1169,7 @@ export default function AssessmentDetailPage() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
                   <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                     Investable Assets
                   </p>
@@ -1174,7 +1178,7 @@ export default function AssessmentDetailPage() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
                   <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                     Submitted
                   </p>
@@ -1185,12 +1189,12 @@ export default function AssessmentDetailPage() {
               </div>
             </article>
 
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <p className="text-sm font-black uppercase tracking-[0.22em] text-slate-400">
                 Workflow Status
               </p>
 
-              <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+              <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#1b334d] p-5">
                 <div>
                   <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
                     Current Stage
@@ -1208,7 +1212,7 @@ export default function AssessmentDetailPage() {
                   type="button"
                   onClick={() => updateStatus("contacted")}
                   disabled={isUpdatingStatus}
-                  className="rounded-2xl border border-blue-500/30 bg-blue-500/10 px-5 py-3 text-left text-sm font-black text-blue-300 transition hover:border-blue-400 hover:text-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-3 text-left text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Mark Contacted
                 </button>
@@ -1236,7 +1240,7 @@ export default function AssessmentDetailPage() {
                     type="button"
                     onClick={() => updateStatus("archived")}
                     disabled={isUpdatingStatus}
-                    className="rounded-2xl border border-slate-700 bg-slate-900 px-5 py-3 text-left text-sm font-black text-slate-300 transition hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-2xl border border-slate-700 bg-[#1b334d] px-5 py-3 text-left text-sm font-black text-slate-300 transition hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Archive
                   </button>
@@ -1244,10 +1248,10 @@ export default function AssessmentDetailPage() {
               </div>
             </article>
 
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-sm font-black uppercase tracking-[0.22em] text-cyan-300">
+                  <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
                     Email Follow-Up Status
                   </p>
 
@@ -1259,7 +1263,7 @@ export default function AssessmentDetailPage() {
                 <span
                   className={`rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em] ${
                     followUpsSuppressed
-                      ? "border-slate-700 bg-slate-900 text-slate-400"
+                      ? "border-slate-700 bg-[#1b334d] text-slate-400"
                       : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                   }`}
                 >
@@ -1272,7 +1276,7 @@ export default function AssessmentDetailPage() {
               </p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-4">
                   <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                     Last Email Sent
                   </p>
@@ -1286,7 +1290,7 @@ export default function AssessmentDetailPage() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-4">
                   <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                     Next Email Due
                   </p>
@@ -1306,7 +1310,7 @@ export default function AssessmentDetailPage() {
                   return (
                     <div
                       key={email.type}
-                      className="rounded-2xl border border-slate-800 bg-slate-900 p-4"
+                      className="rounded-2xl border border-white/10 bg-[#1b334d] p-4"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div>
@@ -1323,8 +1327,8 @@ export default function AssessmentDetailPage() {
                             isSent
                               ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                               : followUpsSuppressed
-                                ? "border-slate-700 bg-slate-950 text-slate-500"
-                                : "border-blue-500/40 bg-blue-500/10 text-blue-300"
+                                ? "border-slate-700 bg-[#162d46] text-slate-500"
+                                : "border-[#d6bc87]/40 bg-[#d6bc87]/10 text-[#d6bc87]"
                           }`}
                         >
                           {isSent ? "Sent" : followUpsSuppressed ? "Off" : "Pending"}
@@ -1336,7 +1340,7 @@ export default function AssessmentDetailPage() {
               </div>
 
               {isLoadingEmailEvents && (
-                <p className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-4 text-sm font-bold text-slate-400">
+                <p className="mt-4 rounded-2xl border border-white/10 bg-[#1b334d] p-4 text-sm font-bold text-slate-400">
                   Loading email follow-up status...
                 </p>
               )}
@@ -1350,14 +1354,14 @@ export default function AssessmentDetailPage() {
               <button
                 type="button"
                 onClick={loadEmailEvents}
-                className="mt-5 rounded-2xl border border-slate-800 bg-slate-900 px-5 py-3 text-sm font-black text-slate-300 transition hover:border-blue-500 hover:text-white"
+                className="mt-5 rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
               >
                 Refresh Email Status
               </button>
             </article>
 
-            <article className="rounded-[2rem] border border-slate-800 bg-slate-950/70 p-6 shadow-xl shadow-black/20">
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-violet-300">
+            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
                 Suggested Next Actions
               </p>
 
@@ -1371,7 +1375,7 @@ export default function AssessmentDetailPage() {
                 ].map((task) => (
                   <div
                     key={task}
-                    className="rounded-2xl border border-slate-800 bg-slate-900 p-4 text-sm font-bold leading-6 text-slate-300"
+                    className="rounded-2xl border border-white/10 bg-[#1b334d] p-4 text-sm font-bold leading-6 text-slate-300"
                   >
                     {task}
                   </div>
