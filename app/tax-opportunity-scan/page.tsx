@@ -269,6 +269,7 @@ export default function TaxOpportunityScanPage() {
     setValidationMessage("");
     setMissingRequiredFields([]);
     form.reset();
+    try { sessionStorage.setItem("unity-assessment-rating", String(calculateQualificationRating())); } catch { /* Confirmation still works without storage. */ }
     router.push("/thank-you");
   }
 
