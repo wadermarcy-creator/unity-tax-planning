@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import { supabase } from "@/lib/supabase";
-import { captureAttribution } from "@/lib/attribution";
+import { captureAttribution, getStoredAttribution } from "@/lib/attribution";
 import DisclosureFooter from "@/components/DisclosureFooter";
 
 type QualificationAnswers = {
@@ -241,180 +240,6 @@ export default function TaxOpportunityScanPage() {
     qualificationAnswers.concern &&
     qualificationAnswers.team;
 
-  function calculateLeadScore(formData: FormData) {
-    let score = calculateQualificationRating();
-
-    const householdIncome = formData.get("household_income");
-    const investableAssets = formData.get("investable_assets");
-    const retirementAssets = formData.get("retirement_assets");
-    const urgency = formData.get("urgency");
-    const desiredService = formData.get("desired_service");
-
-    if (householdIncome === "$250k - $500k") score += 10;
-    if (householdIncome === "$500k - $1M") score += 20;
-    if (householdIncome === "$1M+") score += 30;
-
-    if (investableAssets === "$500k - $1M") score += 10;
-    if (investableAssets === "$1M - $5M") score += 25;
-    if (investableAssets === "$5M+") score += 40;
-
-    if (retirementAssets === "$500k - $1M") score += 5;
-    if (retirementAssets === "$1M - $3M") score += 15;
-    if (retirementAssets === "$3M+") score += 25;
-
-    if (formData.get("business_owner") === "on") score += 25;
-    if (formData.get("retiring_soon") === "on") score += 20;
-    if (formData.get("charitable_giving") === "on") score += 15;
-    if (formData.get("upcoming_sale") === "on") score += 25;
-    if (formData.get("taxable_investments") === "on") score += 10;
-    if (formData.get("large_retirement_accounts") === "on") score += 15;
-    if (formData.get("estate_planning") === "on") score += 10;
-
-    if (formData.get("current_advisor") !== "on") score += 10;
-    if (formData.get("current_cpa") === "on") score += 5;
-
-    if (urgency === "Within 30 days") score += 15;
-    if (urgency === "Within 3 months") score += 10;
-    if (urgency === "This year") score += 5;
-
-    if (desiredService === "Comprehensive Tax Strategy Review") score += 15;
-
-    if (desiredService === "Advanced Planning or Family Office Coordination") {
-      score += 25;
-    }
-
-    return score;
-  }
-
-  function calculateLeadGrade(score: number) {
-    if (score >= 130) return "A+ Assessment";
-    if (score >= 100) return "A Assessment";
-    if (score >= 70) return "B Assessment";
-    if (score >= 40) return "C Assessment";
-    return "Nurture";
-  }
-
-  function getCheckedTopics(formData: FormData) {
-    const topics: string[] = [];
-
-    if (formData.get("business_owner") === "on") {
-      topics.push("Business ownership");
-    }
-
-    if (formData.get("retiring_soon") === "on") {
-      topics.push("Retiring within five years");
-    }
-
-    if (formData.get("charitable_giving") === "on") {
-      topics.push("Charitable giving");
-    }
-
-    if (formData.get("upcoming_sale") === "on") {
-      topics.push("Upcoming business, real estate, or stock sale");
-    }
-
-    if (formData.get("taxable_investments") === "on") {
-      topics.push("Taxable investments");
-    }
-
-    if (formData.get("large_retirement_accounts") === "on") {
-      topics.push("Large retirement accounts");
-    }
-
-    if (formData.get("estate_planning") === "on") {
-      topics.push("Estate and legacy planning");
-    }
-
-    if (formData.get("stock_compensation") === "on") {
-      topics.push("Stock options or equity compensation");
-    }
-
-    return topics;
-  }
-
-  function buildConcernSummary(formData: FormData) {
-    const topics = getCheckedTopics(formData);
-
-    const primaryConcern = String(
-      formData.get("biggest_tax_concern") || "Not provided",
-    );
-
-    const planningGoal = String(
-      formData.get("planning_goal") || "Not provided",
-    );
-
-    const retirementAssets = String(
-      formData.get("retirement_assets") || "Not provided",
-    );
-
-    const desiredService = String(
-      formData.get("desired_service") || "Not provided",
-    );
-
-    const urgency = String(formData.get("urgency") || "Not provided");
-
-    const referralSource = String(
-      formData.get("referral_source") || "Not provided",
-    );
-
-    return [
-      "UNITY TAX OPPORTUNITY ASSESSMENT™",
-      `QUALIFICATION PROFILE: ${qualificationAnswers.profile || "Not provided"}`,
-      `QUALIFICATION INCOME: ${qualificationAnswers.income || "Not provided"}`,
-      `QUALIFICATION ASSETS: ${qualificationAnswers.assets || "Not provided"}`,
-      `QUALIFICATION CONCERN: ${qualificationAnswers.concern || "Not provided"}`,
-      `QUALIFICATION TEAM: ${qualificationAnswers.team || "Not provided"}`,
-      `PLANNING OPPORTUNITY RATING: ${getQualificationLabel()}`,
-      `SUGGESTED AREAS: ${getSuggestedOpportunities().join(", ")}`,
-      `PRIMARY CONCERN: ${primaryConcern}`,
-      `PLANNING GOAL: ${planningGoal}`,
-      `PLANNING TOPICS: ${
-        topics.length > 0 ? topics.join(", ") : "None selected"
-      }`,
-      `RETIREMENT ASSETS: ${retirementAssets}`,
-      `SERVICE INTEREST: ${desiredService}`,
-      `URGENCY: ${urgency}`,
-      `REFERRAL SOURCE: ${referralSource}`,
-    ].join("\n\n");
-  }
-
-  async function insertTaxLeadForLaunch(payloads: Record<string, unknown>[]) {
-    let lastError: unknown = null;
-
-    for (const payload of payloads) {
-      const { error } = await supabase.from("tax_leads").insert([payload]);
-
-      if (!error) {
-        return null;
-      }
-
-      lastError = error;
-      console.warn("Lead insert attempt failed. Trying launch-safe fallback.", error);
-    }
-
-    return lastError;
-  }
-
-
-  async function sendAssessmentEmails(payload: Record<string, unknown>) {
-    try {
-      const response = await fetch("/api/assessment-emails", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.warn("Assessment emails could not be sent.", errorText);
-      }
-    } catch (error) {
-      console.warn("Assessment emails could not be sent.", error);
-    }
-  }
-
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -429,91 +254,17 @@ export default function TaxOpportunityScanPage() {
 
     const formData = new FormData(form);
 
-    const leadScore = calculateLeadScore(formData);
-    const leadGrade = calculateLeadGrade(leadScore);
-    const concernSummary = buildConcernSummary(formData);
-
-    const fullLaunchPayload: Record<string, unknown> = {
-      first_name: String(formData.get("first_name") || ""),
-      last_name: String(formData.get("last_name") || ""),
-      email: String(formData.get("email") || ""),
-      phone: String(formData.get("phone") || ""),
-      household_income: String(formData.get("household_income") || ""),
-      investable_assets: String(formData.get("investable_assets") || ""),
-
-      business_owner: formData.get("business_owner") === "on",
-      retiring_soon: formData.get("retiring_soon") === "on",
-      charitable_giving: formData.get("charitable_giving") === "on",
-      current_advisor: formData.get("current_advisor") === "on",
-      current_cpa: formData.get("current_cpa") === "on",
-      upcoming_sale: formData.get("upcoming_sale") === "on",
-
-      biggest_tax_concern: concernSummary,
-      lead_score: leadScore,
-      lead_grade: leadGrade,
-      status: "new",
-    };
-
-    const corePayload: Record<string, unknown> = {
-      first_name: fullLaunchPayload.first_name,
-      last_name: fullLaunchPayload.last_name,
-      email: fullLaunchPayload.email,
-      phone: fullLaunchPayload.phone,
-      household_income: fullLaunchPayload.household_income,
-      investable_assets: fullLaunchPayload.investable_assets,
-      biggest_tax_concern: concernSummary,
-      lead_score: leadScore,
-      lead_grade: leadGrade,
-      status: "new",
-    };
-
-    const minimumPayload: Record<string, unknown> = {
-      first_name: fullLaunchPayload.first_name,
-      last_name: fullLaunchPayload.last_name,
-      email: fullLaunchPayload.email,
-      phone: fullLaunchPayload.phone,
-      biggest_tax_concern: concernSummary,
-      status: "new",
-    };
-
-    const error = await insertTaxLeadForLaunch([
-      fullLaunchPayload,
-      corePayload,
-      minimumPayload,
-    ]);
-
-    if (error) {
-      console.error(error);
-      setMessage(
-        "Something went wrong while submitting your assessment. Please try again.",
-      );
+    try {
+      const response = await fetch("/api/assessment-submit", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({fields:Object.fromEntries(formData),qualification:qualificationAnswers,attribution:getStoredAttribution()})
+      });
+      if (!response.ok) throw new Error("Submission failed");
+    } catch {
+      setMessage("Something went wrong while submitting your assessment. Please try again.");
       setIsSubmitting(false);
       return;
     }
-
-    await sendAssessmentEmails({
-      firstName: String(formData.get("first_name") || ""),
-      lastName: String(formData.get("last_name") || ""),
-      email: String(formData.get("email") || ""),
-      phone: String(formData.get("phone") || ""),
-      householdIncome: String(formData.get("household_income") || ""),
-      investableAssets: String(formData.get("investable_assets") || ""),
-      retirementAssets: String(formData.get("retirement_assets") || ""),
-      planningGoal: String(formData.get("planning_goal") || ""),
-      desiredService: String(formData.get("desired_service") || ""),
-      urgency: String(formData.get("urgency") || ""),
-      referralSource: String(formData.get("referral_source") || ""),
-      leadScore,
-      leadGrade,
-      qualificationProfile: qualificationAnswers.profile,
-      qualificationIncome: qualificationAnswers.income,
-      qualificationAssets: qualificationAnswers.assets,
-      qualificationConcern: qualificationAnswers.concern,
-      qualificationTeam: qualificationAnswers.team,
-      selectedTopics: getCheckedTopics(formData),
-      concernSummary,
-      calendlyLink: "https://calendly.com/wade-unitytaxplanning/30min",
-    });
 
     setValidationMessage("");
     setMissingRequiredFields([]);
