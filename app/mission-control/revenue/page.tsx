@@ -932,8 +932,7 @@ export default function RevenueIntelligencePage() {
             icon={<Target className="h-6 w-6" />}
           />
 
-          <UnityMetricCard label="Open opportunities" value={String(activeLeads.length)} detail="Unsigned pipeline records" tone="blue" icon={<Target className="h-6 w-6"/>}/>}
-          />
+          <UnityMetricCard label="Open opportunities" value={String(activeLeads.length)} detail="Unsigned pipeline records" tone="blue" icon={<Target className="h-6 w-6"/>}/>
         </div>
 
         <div className="mt-8 grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
