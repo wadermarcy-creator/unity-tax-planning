@@ -17,6 +17,7 @@ import {
   TrendingUp,
   UserRound,
 } from "lucide-react";
+import { forecastFee, incomeFloor, forecastStage, stageWeight } from "@/lib/revenue-forecast";
 import Header from "@/components/mission-control/Header";
 import { supabase } from "@/lib/supabase";
 
@@ -95,60 +96,17 @@ function normalizeText(value: string | null) {
 }
 
 function isDormantStatus(status: string | null) {
-  return ["closed", "archived"].includes(status || "");
+  return stageWeight(forecastStage({status})) === 0;
 }
 
 function estimateAnnualRevenue(lead: Lead) {
-  const score = lead.lead_score ?? 0;
-  const income = normalizeText(lead.household_income);
-  const assets = normalizeText(lead.investable_assets);
-  let estimate = 1_500;
-
-  if (score >= 130) estimate += 7_500;
-  else if (score >= 100) estimate += 5_000;
-  else if (score >= 70) estimate += 3_000;
-  else if (score >= 40) estimate += 1_500;
-
-  if (
-    assets.includes("5m") ||
-    assets.includes("5 million") ||
-    assets.includes("$5") ||
-    assets.includes("10m") ||
-    assets.includes("10 million") ||
-    assets.includes("$10")
-  ) {
-    estimate += 10_000;
-  } else if (
-    assets.includes("1m") ||
-    assets.includes("1 million") ||
-    assets.includes("$1") ||
-    assets.includes("2m") ||
-    assets.includes("2 million") ||
-    assets.includes("$2")
-  ) {
-    estimate += 5_000;
-  } else if (assets.includes("500") || assets.includes("750")) {
-    estimate += 2_500;
-  }
-
-  if (
-    income.includes("500") ||
-    income.includes("750") ||
-    income.includes("1m") ||
-    income.includes("1 million") ||
-    income.includes("$1")
-  ) {
-    estimate += 4_000;
-  } else if (income.includes("250") || income.includes("300") || income.includes("400")) {
-    estimate += 2_500;
-  } else if (income.includes("150") || income.includes("200")) {
-    estimate += 1_250;
-  }
-
-  return estimate;
+  return isDormantStatus(lead.status) ? 0 : forecastFee(lead.lead_score ?? 0, incomeFloor(lead.household_income));
 }
 
 function getNextBestAction(lead: Lead) {
+  if (isDormantStatus(lead.status)) return "No prospect outreach required for this stage.";
+  if (forecastStage(lead) === "Meeting Scheduled") return "Prepare for the scheduled meeting.";
+  if (forecastStage(lead) === "Proposal Sent") return "Review the outstanding proposal." ;
   const score = lead.lead_score ?? 0;
   const concern = normalizeText(lead.biggest_tax_concern);
 
@@ -195,7 +153,7 @@ export default function AssessmentsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [filter, setFilter] = useState<FilterValue>("all");
+  const [filter, setFilter] = useState<FilterValue>("active");
   const [search, setSearch] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [toast, setToast] = useState("");
@@ -324,7 +282,7 @@ export default function AssessmentsPage() {
 
   const executiveRecommendation = useMemo(() => {
     if (!topLead) {
-      return "No assessments are in the queue yet. Confirm the public Tax Opportunity Scan is submitting correctly, then use this page as the daily triage center.";
+      return "No open assessments are in the queue yet. Confirm the public Tax Opportunity Scan is submitting correctly, then use this page as the daily triage center.";
     }
 
     const topLeadName = getFullName(topLead);
@@ -351,7 +309,7 @@ export default function AssessmentsPage() {
       lead_grade: lead.lead_grade || getOpportunityLabel(lead.lead_score),
       household_income: lead.household_income || "",
       investable_assets: lead.investable_assets || "",
-      projected_annual_revenue: estimateAnnualRevenue(lead),
+      estimated_first_year_fees: estimateAnnualRevenue(lead),
       biggest_tax_concern: lead.biggest_tax_concern || "",
       next_best_action: getNextBestAction(lead),
       created_at: lead.created_at,
@@ -370,7 +328,7 @@ export default function AssessmentsPage() {
       `New assessments: ${counts.new}`,
       `Qualified assessments: ${counts.qualified}`,
       `Priority score: ${priorityScore}`,
-      `Projected annual revenue: ${formatCurrency(projectedAnnualRevenue)}`,
+      `Estimated first-year fees: ${formatCurrency(projectedAnnualRevenue)}`,
       `Top opportunity: ${topLead ? getFullName(topLead) : "None yet"}`,
       `Recommendation: ${executiveRecommendation}`,
     ].join("\n");
@@ -388,7 +346,7 @@ export default function AssessmentsPage() {
       `Status: ${getStatusLabel(lead.status)}`,
       `Household income: ${lead.household_income || "Not provided"}`,
       `Investable assets: ${lead.investable_assets || "Not provided"}`,
-      `Projected annual revenue: ${formatCurrency(estimateAnnualRevenue(lead))}`,
+      `Estimated first-year fees: ${formatCurrency(estimateAnnualRevenue(lead))}`,
       `Concern: ${lead.biggest_tax_concern || "No concern summary provided."}`,
       `Next best action: ${getNextBestAction(lead)}`,
     ].join("\n");
@@ -410,7 +368,7 @@ export default function AssessmentsPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-1 text-xs font-black uppercase tracking-[0.22em] text-[#e5cf9e]">
                   <Brain className="h-4 w-4" />
-                  AI Executive Recommendation
+                  Priority Recommendation
                 </span>
                 <span className="rounded-full border border-slate-700 bg-[#162d46] px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-slate-300">
                   Launch Triage
@@ -418,7 +376,7 @@ export default function AssessmentsPage() {
               </div>
 
               <h1 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
-                Turn tax assessments into prioritized revenue conversations.
+                Prioritize open tax planning opportunities.
               </h1>
 
               <p className="mt-4 max-w-4xl text-base font-semibold leading-7 text-slate-300 sm:text-lg sm:leading-8">
@@ -473,13 +431,13 @@ export default function AssessmentsPage() {
           <div className="rounded-[1.75rem] border border-emerald-500/30 bg-emerald-500/10 p-5 shadow-xl shadow-black/20 sm:p-6">
             <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-emerald-300">
               <TrendingUp className="h-4 w-4" />
-              Projected Annual Revenue
+              Estimated First-Year Fees
             </p>
             <p className="mt-4 text-4xl font-black text-white">
               {formatCurrency(projectedAnnualRevenue)}
             </p>
             <p className="mt-3 text-sm font-semibold leading-6 text-emerald-100/80">
-              Estimated annual value across the assessment queue.
+              Illustrative membership fees for open opportunities only.
             </p>
           </div>
 
