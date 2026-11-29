@@ -881,6 +881,7 @@ export default function RevenueIntelligencePage() {
       />
 
       <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="mb-5 rounded-xl border border-white/10 bg-[#162d46] p-4"><Link href="/mission-control/revenue/engagements" className="font-semibold text-[#d6bc87]">Open client revenue register →</Link><p className="mt-1 text-sm text-slate-300">Record signed engagements and review contracted recurring fees.</p></div>
         <UnityPageHero
           eyebrow="Revenue Intelligence"
           title="Know where your money is coming from."
