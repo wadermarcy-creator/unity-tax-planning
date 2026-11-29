@@ -1,3 +1,4 @@
+import {requireAdmin} from "@/lib/admin-api";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -21,6 +22,7 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ leadId: string }> },
 ) {
+  const denied=await requireAdmin(_request); if(denied)return denied;
   try {
     const { leadId } = await context.params;
 

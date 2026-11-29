@@ -1,3 +1,4 @@
+import {requireAdmin} from "@/lib/admin-api";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
@@ -51,6 +52,7 @@ function getAssetInstructions(asset: RewriteRequest["asset"]) {
 }
 
 export async function POST(request: Request) {
+ const denied=await requireAdmin(request); if(denied)return denied;
   try {
     if (!process.env.OPENAI_API_KEY) {
       return NextResponse.json(

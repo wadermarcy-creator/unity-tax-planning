@@ -1,4 +1,5 @@
 "use client";
+import { incomeFloor, forecastFee, forecastStage, stageWeight } from "@/lib/revenue-forecast";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -17,6 +18,7 @@ import {
   Trophy,
 } from "lucide-react";
 import Header from "@/components/mission-control/Header";
+import ContractedRevenue from "@/components/mission-control/ContractedRevenue";
 import {
   UnityAIInsight,
   UnityButton,
@@ -142,21 +144,7 @@ function getLeadName(lead: LeadRecord) {
   );
 }
 
-function getLeadIncome(lead: LeadRecord) {
-  const possibleValues = [
-    lead.income,
-    lead.annual_income,
-    lead.household_income,
-    lead.estimated_income,
-  ];
-
-  for (const value of possibleValues) {
-    const parsed = Number(String(value || "").replace(/[^0-9.-]/g, ""));
-    if (Number.isFinite(parsed) && parsed > 0) return parsed;
-  }
-
-  return 0;
-}
+function getLeadIncome(lead: LeadRecord) { return incomeFloor(lead.household_income || lead.income || lead.annual_income); }
 
 function calculateLeadScore(lead: LeadRecord) {
   let score = 35;
@@ -188,12 +176,8 @@ function calculateLeadScore(lead: LeadRecord) {
   return Math.min(score, 100);
 }
 
-function getProjectedRevenue(score: number, income: number) {
-  if (score >= 90) return income >= 500000 ? 9500 : 7500;
-  if (score >= 80) return 6500;
-  if (score >= 70) return 4500;
-  return 2500;
-}
+// Illustrative first-year contract value, not booked or collected revenue.
+function getProjectedRevenue(score: number, income: number) { return forecastFee(score,income); }
 
 function getStoredStage(lead: LeadRecord) {
   return (
@@ -205,25 +189,7 @@ function getStoredStage(lead: LeadRecord) {
   );
 }
 
-function assignStage(lead: LeadRecord, score: number) {
-  const storedStage = String(getStoredStage(lead)).toLowerCase();
-
-  if (storedStage.includes("completed") || storedStage.includes("archived")) {
-    return "Completed / Archived";
-  }
-  if (storedStage.includes("hazel")) return "Sent to Hazel";
-  if (storedStage.includes("won") || storedStage.includes("client")) return "Won";
-  if (storedStage.includes("proposal")) return "Proposal Sent";
-  if (storedStage.includes("meeting") || storedStage.includes("scheduled")) {
-    return "Meeting Scheduled";
-  }
-  if (storedStage.includes("qualified")) return "Qualified";
-  if (storedStage.includes("new")) return "New Assessment";
-
-  if (score >= 80) return "Qualified";
-
-  return "New Assessment";
-}
+function assignStage(lead: LeadRecord, score: number) { return forecastStage(lead); }
 
 function cleanAttributionValue(value: unknown, fallback: string) {
   const stringValue = String(value || "").trim();
@@ -231,7 +197,7 @@ function cleanAttributionValue(value: unknown, fallback: string) {
 }
 
 function mapLead(lead: LeadRecord): RevenueLead {
-  const score = calculateLeadScore(lead);
+  const score = Number(lead.lead_score ?? 0);
   const income = getLeadIncome(lead);
 
   return {
@@ -246,8 +212,8 @@ function mapLead(lead: LeadRecord): RevenueLead {
       lead.utm_campaign || lead.campaign || lead.campaign_name,
       "Unattributed",
     ),
-    utmTerm: cleanAttributionValue(lead.utm_term, "No keyword captured"),
-    utmContent: cleanAttributionValue(lead.utm_content, "No ad/content captured"),
+    utmTerm: cleanAttributionValue(lead.utm_term || lead.attribution_json?.utm_term, "No keyword captured"),
+    utmContent: cleanAttributionValue(lead.utm_content || lead.attribution_json?.utm_content, "No ad/content captured"),
     landingPage: cleanAttributionValue(lead.landing_page, "Unknown landing page"),
     referrer: cleanAttributionValue(lead.referrer, "No referrer"),
     createdAt: lead.created_at || lead.submitted_at || lead.inserted_at,
@@ -258,14 +224,7 @@ function isWon(lead: RevenueLead) {
   return lead.stage === "Won" || lead.stage === "Sent to Hazel";
 }
 
-function expectedMultiplier(stage: string) {
-  if (stage === "Won") return 1;
-  if (stage === "Sent to Hazel") return 1;
-  if (stage === "Proposal Sent") return 0.65;
-  if (stage === "Meeting Scheduled") return 0.45;
-  if (stage === "Qualified") return 0.3;
-  return 0.15;
-}
+function expectedMultiplier(stage: string) { return stageWeight(stage); }
 
 function groupBy(leads: RevenueLead[], getKey: (lead: RevenueLead) => string) {
   const map = new Map<string, RevenueLead[]>();
@@ -296,7 +255,7 @@ function groupBy(leads: RevenueLead[], getKey: (lead: RevenueLead) => string) {
       return {
         key,
         leads: groupedLeads.length,
-        qualified: groupedLeads.filter((lead) => lead.score >= 80).length,
+        qualified: groupedLeads.filter((lead) => lead.score >= 100).length,
         won: groupedLeads.filter(isWon).length,
         projectedRevenue,
         expectedRevenue,
@@ -351,7 +310,7 @@ function ProgressRing({
   const offset = circumference - (safePercent / 100) * circumference;
 
   return (
-    <div className="rounded-[1.75rem] border border-slate-800 bg-slate-950/70 p-5 shadow-lg shadow-black/20">
+    <div className="rounded-[1.75rem] border border-white/10 bg-[#162d46] p-5 shadow-lg shadow-black/20">
       <div className="flex items-center gap-5">
         <div className="relative h-28 w-28 shrink-0">
           <svg viewBox="0 0 120 120" className="h-28 w-28 -rotate-90">
@@ -391,14 +350,14 @@ function ProgressRing({
         </div>
 
         <div className="min-w-0">
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-300">
+          <p className="text-xs font-black uppercase tracking-[0.22em] text-[#d6bc87]">
             {label}
           </p>
           <p className="mt-2 text-2xl font-black text-white">{value}</p>
           <p className="mt-2 text-sm font-semibold leading-6 text-slate-400">
             {description}
           </p>
-          <p className="mt-3 rounded-2xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-400">
+          <p className="mt-3 rounded-2xl border border-white/10 bg-[#1b334d] px-3 py-2 text-xs font-bold text-slate-400">
             {footer}
           </p>
         </div>
@@ -481,7 +440,7 @@ function DonutChartCard({
             segments.map((segment) => (
               <div
                 key={segment.label}
-                className="rounded-2xl border border-slate-800 bg-slate-900 p-4"
+                className="rounded-2xl border border-white/10 bg-[#1b334d] p-4"
               >
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex min-w-0 items-center gap-3">
@@ -539,7 +498,7 @@ function RankedRevenueBars({ rows }: { rows: GroupedMetric[] }) {
             const width = maxValue > 0 ? getPercent(row.expectedRevenue, maxValue) : 0;
 
             return (
-              <div key={row.key} className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+              <div key={row.key} className="rounded-2xl border border-white/10 bg-[#1b334d] p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-black text-white">
@@ -597,8 +556,8 @@ function MetricTable({
         </UnityButton>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-slate-800">
-        <div className="hidden grid-cols-[1.4fr_0.6fr_0.7fr_0.7fr_1fr_1fr] gap-4 bg-slate-900 px-5 py-4 text-xs font-black uppercase tracking-[0.14em] text-slate-500 md:grid">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-white/10">
+        <div className="hidden grid-cols-[1.4fr_0.6fr_0.7fr_0.7fr_1fr_1fr] gap-4 bg-[#1b334d] px-5 py-4 text-xs font-black uppercase tracking-[0.14em] text-slate-500 md:grid">
           <span>Name</span>
           <span>Leads</span>
           <span>Qualified</span>
@@ -618,15 +577,15 @@ function MetricTable({
           <div>
             {rows.slice(0, 8).map((row) => (
               <div key={row.key}>
-                <div className="hidden grid-cols-[1.4fr_0.6fr_0.7fr_0.7fr_1fr_1fr] gap-4 border-t border-slate-800 px-5 py-4 text-sm md:grid">
+                <div className="hidden grid-cols-[1.4fr_0.6fr_0.7fr_0.7fr_1fr_1fr] gap-4 border-t border-white/10 px-5 py-4 text-sm md:grid">
                   <div className="min-w-0">
                     <p className="truncate font-black text-white">{row.key}</p>
                     <p className="mt-1 text-xs text-slate-500">
-                      Avg score {Math.round(row.averageScore)}/100
+                      Avg score {Math.round(row.averageScore)}
                     </p>
                   </div>
                   <p className="font-bold text-slate-300">{row.leads}</p>
-                  <p className="font-bold text-blue-300">{row.qualified}</p>
+                  <p className="font-bold text-[#d6bc87]">{row.qualified}</p>
                   <p className="font-bold text-emerald-300">{row.won}</p>
                   <p className="font-black text-white">
                     {formatCurrency(row.expectedRevenue)}
@@ -636,22 +595,22 @@ function MetricTable({
                   </p>
                 </div>
 
-                <div className="border-t border-slate-800 p-5 md:hidden">
+                <div className="border-t border-white/10 p-5 md:hidden">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="truncate font-black text-white">{row.key}</p>
                       <p className="mt-1 text-xs font-bold text-slate-500">
-                        Avg score {Math.round(row.averageScore)}/100
+                        Avg score {Math.round(row.averageScore)}
                       </p>
                     </div>
 
-                    <div className="rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-black text-blue-200">
+                    <div className="rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-black text-[#e5cf9e]">
                       {row.leads} leads
                     </div>
                   </div>
 
                   <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-                    <div className="rounded-2xl bg-slate-900 p-4">
+                    <div className="rounded-2xl bg-[#1b334d] p-4">
                       <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                         Expected
                       </p>
@@ -660,7 +619,7 @@ function MetricTable({
                       </p>
                     </div>
 
-                    <div className="rounded-2xl bg-slate-900 p-4">
+                    <div className="rounded-2xl bg-[#1b334d] p-4">
                       <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                         Projected
                       </p>
@@ -669,16 +628,16 @@ function MetricTable({
                       </p>
                     </div>
 
-                    <div className="rounded-2xl bg-slate-900 p-4">
+                    <div className="rounded-2xl bg-[#1b334d] p-4">
                       <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                         Qualified
                       </p>
-                      <p className="mt-2 font-black text-blue-300">
+                      <p className="mt-2 font-black text-[#d6bc87]">
                         {row.qualified}
                       </p>
                     </div>
 
-                    <div className="rounded-2xl bg-slate-900 p-4">
+                    <div className="rounded-2xl bg-[#1b334d] p-4">
                       <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
                         Won
                       </p>
@@ -708,7 +667,7 @@ export default function RevenueIntelligencePage() {
       .from("tax_leads")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(250);
+      .limit(100);
 
     if (error) {
       console.error(error);
@@ -731,7 +690,7 @@ export default function RevenueIntelligencePage() {
   }, []);
 
   const activeLeads = useMemo(
-    () => leads.filter((lead) => lead.stage !== "Completed / Archived"),
+    () => leads.filter((lead) => stageWeight(lead.stage)>0),
     [leads],
   );
 
@@ -749,7 +708,7 @@ export default function RevenueIntelligencePage() {
     .filter(isWon)
     .reduce((sum, lead) => sum + lead.projectedRevenue, 0);
 
-  const qualifiedLeads = activeLeads.filter((lead) => lead.score >= 80).length;
+  const qualifiedLeads = activeLeads.filter((lead) => lead.score >= 100).length;
   const averagePriorityScore =
     activeLeads.length > 0
       ? Math.round(
@@ -786,9 +745,9 @@ export default function RevenueIntelligencePage() {
     [activeLeads],
   );
 
-  const topCampaign = campaignRows[0];
-  const topSource = sourceRows[0];
-  const topLandingPage = landingPageRows[0];
+  const topCampaign = campaignRows.find(row => row.key !== "Unattributed" && !["prelaunch_test", "launch_validation"].includes(row.key));
+  const topSource = sourceRows.find(row => row.key !== "Direct / Unknown");
+  const topLandingPage = landingPageRows.find(row => row.key !== "Unknown landing page");
   const topLead = useMemo(
     () => [...activeLeads].sort((a, b) => b.score - a.score)[0],
     [activeLeads],
@@ -804,20 +763,14 @@ export default function RevenueIntelligencePage() {
   const qualifiedLeadPercent = getPercent(qualifiedLeads, activeLeads.length);
   const stageDonutSegments = buildDonutSegments(stageRows, "expectedRevenue");
 
-  const executiveRecommendation = topCampaign
-    ? `Double down on ${topCampaign.key}. It is currently producing ${topCampaign.leads} lead${
-        topCampaign.leads === 1 ? "" : "s"
-      } and ${formatCurrency(
-        topCampaign.expectedRevenue,
-      )} in stage-weighted expected annual revenue. Next move: review the highest-priority lead, confirm attribution, and create one follow-up campaign around the same audience.`
-    : "Revenue intelligence is waiting on assessment and attribution data. Once traffic starts flowing, this page will show the highest-value campaigns, sources, landing pages, and keywords.";
+  const executiveRecommendation = "Review attributed pipeline value alongside actual advertising costs and signed engagements before changing budgets. Forecasts are not collected revenue.";
 
   const leadExportRows = activeLeads.map((lead) => ({
     name: lead.name,
     stage: lead.stage,
     score: lead.score,
-    projected_annual_revenue: lead.projectedRevenue,
-    expected_annual_revenue: Math.round(
+    estimated_first_year_fees: lead.projectedRevenue,
+    weighted_first_year_fees: Math.round(
       lead.projectedRevenue * expectedMultiplier(lead.stage),
     ),
     source: lead.utmSource,
@@ -837,16 +790,16 @@ export default function RevenueIntelligencePage() {
       qualified: row.qualified,
       won: row.won,
       average_score: Math.round(row.averageScore),
-      expected_annual_revenue: Math.round(row.expectedRevenue),
-      projected_annual_revenue: Math.round(row.projectedRevenue),
+      weighted_first_year_fees: Math.round(row.expectedRevenue),
+      estimated_first_year_fees: Math.round(row.projectedRevenue),
     }));
   }
 
   async function copyExecutiveBrief() {
     const brief = [
       "Unity Tax Revenue Intelligence Brief",
-      `Priority Score: ${priorityScore}/100`,
-      `Projected Annual Revenue: ${formatCurrency(projectedRevenue)}`,
+      `Priority Score: ${priorityScore}`,
+      `Estimated First-Year Contract Value: ${formatCurrency(projectedRevenue)}`,
       `Expected Revenue: ${formatCurrency(expectedRevenue)}`,
       `Qualified Leads: ${qualifiedLeads}`,
       `Recommendation: ${executiveRecommendation}`,
@@ -929,6 +882,7 @@ export default function RevenueIntelligencePage() {
       />
 
       <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <ContractedRevenue/>
         <UnityPageHero
           eyebrow="Revenue Intelligence"
           title="Know where your money is coming from."
@@ -955,7 +909,7 @@ export default function RevenueIntelligencePage() {
 
         <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           <UnityMetricCard
-            label="Projected Annual Revenue"
+            label="Estimated First-Year Contract Value"
             value={formatCurrency(projectedRevenue)}
             detail="Active pipeline forecast"
             tone="emerald"
@@ -972,26 +926,20 @@ export default function RevenueIntelligencePage() {
 
           <UnityMetricCard
             label="Priority Score"
-            value={`${priorityScore}/100`}
+            value={`${priorityScore}`}
             detail="Lead quality plus stage progress"
             tone="yellow"
             icon={<Target className="h-6 w-6" />}
           />
 
-          <UnityMetricCard
-            label="Won / Hazel Revenue"
-            value={formatCurrency(wonRevenue)}
-            detail="Converted or handed off"
-            tone="violet"
-            icon={<Trophy className="h-6 w-6" />}
-          />
+          <UnityMetricCard label="Open opportunities" value={String(activeLeads.length)} detail="Unsigned pipeline records" tone="blue" icon={<Target className="h-6 w-6"/>}/>
         </div>
 
         <div className="mt-8 grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
           <UnityCard>
             <UnityCardHeader
               eyebrow="Visual Revenue Dashboard"
-              title="Progress toward the $1M annual revenue target"
+              title="Illustrative pipeline against $1M target"
               description="Use these rings as the quick executive read before deciding which campaign, source, or lead deserves attention."
             />
 
@@ -1000,12 +948,12 @@ export default function RevenueIntelligencePage() {
                 label="Goal Progress"
                 value={formatCurrency(projectedRevenue)}
                 percent={revenueGoalProgress}
-                description={`Projected annual revenue against the ${formatCurrency(
+                description={`Estimated first-year contract value against the ${formatCurrency(
                   ANNUAL_REVENUE_GOAL,
                 )} launch target.`}
                 footer={`${formatCurrency(
                   Math.max(ANNUAL_REVENUE_GOAL - projectedRevenue, 0),
-                )} remaining to goal`}
+                )} difference from illustrative target`}
               />
 
               <ProgressRing
@@ -1021,7 +969,7 @@ export default function RevenueIntelligencePage() {
                 value={`${qualifiedLeads}/${activeLeads.length}`}
                 percent={qualifiedLeadPercent}
                 description="Share of active assessments scoring high enough to justify fast follow-up."
-                footer={`${averagePriorityScore}/100 average priority score`}
+                footer={`${averagePriorityScore} average priority score`}
               />
             </div>
           </UnityCard>
@@ -1050,9 +998,9 @@ export default function RevenueIntelligencePage() {
               title={topLead ? topLead.name : "No priority lead yet"}
               description={
                 topLead
-                  ? `${topLead.stage} • ${topLead.score}/100 priority score • ${formatCurrency(
+                  ? `${topLead.stage} • ${topLead.score} priority score • ${formatCurrency(
                       topLead.projectedRevenue,
-                    )} projected annual revenue`
+                    )} estimated first-year fees`
                   : "New assessments will appear here once revenue data is available."
               }
             />
@@ -1073,7 +1021,7 @@ export default function RevenueIntelligencePage() {
                 href="/mission-control/assessments"
                 className="rounded-2xl border border-blue-500/30 bg-blue-500/10 p-4 text-left transition hover:bg-blue-500/15"
               >
-                <p className="flex items-center gap-2 text-sm font-black text-blue-200">
+                <p className="flex items-center gap-2 text-sm font-black text-[#e5cf9e]">
                   Open Assessments
                   <ArrowRight className="h-4 w-4" />
                 </p>
@@ -1200,7 +1148,7 @@ export default function RevenueIntelligencePage() {
                     actionQueue.map((lead) => (
                       <div
                         key={lead.id}
-                        className="rounded-2xl border border-slate-800 bg-slate-900 p-4"
+                        className="rounded-2xl border border-white/10 bg-[#1b334d] p-4"
                       >
                         <div className="flex items-start justify-between gap-4">
                           <div className="min-w-0">
@@ -1210,11 +1158,11 @@ export default function RevenueIntelligencePage() {
                             </p>
                           </div>
                           <div className="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-3 py-1 text-xs font-black text-yellow-200">
-                            {lead.score}/100
+                            {lead.score}
                           </div>
                         </div>
                         <p className="mt-3 text-sm font-black text-emerald-300">
-                          {formatCurrency(lead.projectedRevenue)} projected annual revenue
+                          {formatCurrency(lead.projectedRevenue)} estimated first-year fees
                         </p>
                       </div>
                     ))
@@ -1230,8 +1178,8 @@ export default function RevenueIntelligencePage() {
                 />
 
                 <div className="mt-6 grid gap-4 md:grid-cols-3">
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-                    <MousePointerClick className="h-6 w-6 text-blue-300" />
+                  <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
+                    <MousePointerClick className="h-6 w-6 text-[#d6bc87]" />
                     <p className="mt-4 font-black text-white">
                       Click-to-lead attribution
                     </p>
@@ -1240,7 +1188,7 @@ export default function RevenueIntelligencePage() {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+                  <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
                     <BarChart3 className="h-6 w-6 text-violet-300" />
                     <p className="mt-4 font-black text-white">
                       Spend-to-revenue reporting
@@ -1250,7 +1198,7 @@ export default function RevenueIntelligencePage() {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+                  <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
                     <Sparkles className="h-6 w-6 text-emerald-300" />
                     <p className="mt-4 font-black text-white">
                       AI budget recommendations

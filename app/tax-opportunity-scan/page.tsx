@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import { supabase } from "@/lib/supabase";
-import { captureAttribution } from "@/lib/attribution";
+import { captureAttribution, getStoredAttribution } from "@/lib/attribution";
 import DisclosureFooter from "@/components/DisclosureFooter";
 
 type QualificationAnswers = {
@@ -241,180 +240,6 @@ export default function TaxOpportunityScanPage() {
     qualificationAnswers.concern &&
     qualificationAnswers.team;
 
-  function calculateLeadScore(formData: FormData) {
-    let score = calculateQualificationRating();
-
-    const householdIncome = formData.get("household_income");
-    const investableAssets = formData.get("investable_assets");
-    const retirementAssets = formData.get("retirement_assets");
-    const urgency = formData.get("urgency");
-    const desiredService = formData.get("desired_service");
-
-    if (householdIncome === "$250k - $500k") score += 10;
-    if (householdIncome === "$500k - $1M") score += 20;
-    if (householdIncome === "$1M+") score += 30;
-
-    if (investableAssets === "$500k - $1M") score += 10;
-    if (investableAssets === "$1M - $5M") score += 25;
-    if (investableAssets === "$5M+") score += 40;
-
-    if (retirementAssets === "$500k - $1M") score += 5;
-    if (retirementAssets === "$1M - $3M") score += 15;
-    if (retirementAssets === "$3M+") score += 25;
-
-    if (formData.get("business_owner") === "on") score += 25;
-    if (formData.get("retiring_soon") === "on") score += 20;
-    if (formData.get("charitable_giving") === "on") score += 15;
-    if (formData.get("upcoming_sale") === "on") score += 25;
-    if (formData.get("taxable_investments") === "on") score += 10;
-    if (formData.get("large_retirement_accounts") === "on") score += 15;
-    if (formData.get("estate_planning") === "on") score += 10;
-
-    if (formData.get("current_advisor") !== "on") score += 10;
-    if (formData.get("current_cpa") === "on") score += 5;
-
-    if (urgency === "Within 30 days") score += 15;
-    if (urgency === "Within 3 months") score += 10;
-    if (urgency === "This year") score += 5;
-
-    if (desiredService === "Comprehensive Tax Strategy Review") score += 15;
-
-    if (desiredService === "Advanced Planning or Family Office Coordination") {
-      score += 25;
-    }
-
-    return score;
-  }
-
-  function calculateLeadGrade(score: number) {
-    if (score >= 130) return "A+ Assessment";
-    if (score >= 100) return "A Assessment";
-    if (score >= 70) return "B Assessment";
-    if (score >= 40) return "C Assessment";
-    return "Nurture";
-  }
-
-  function getCheckedTopics(formData: FormData) {
-    const topics: string[] = [];
-
-    if (formData.get("business_owner") === "on") {
-      topics.push("Business ownership");
-    }
-
-    if (formData.get("retiring_soon") === "on") {
-      topics.push("Retiring within five years");
-    }
-
-    if (formData.get("charitable_giving") === "on") {
-      topics.push("Charitable giving");
-    }
-
-    if (formData.get("upcoming_sale") === "on") {
-      topics.push("Upcoming business, real estate, or stock sale");
-    }
-
-    if (formData.get("taxable_investments") === "on") {
-      topics.push("Taxable investments");
-    }
-
-    if (formData.get("large_retirement_accounts") === "on") {
-      topics.push("Large retirement accounts");
-    }
-
-    if (formData.get("estate_planning") === "on") {
-      topics.push("Estate and legacy planning");
-    }
-
-    if (formData.get("stock_compensation") === "on") {
-      topics.push("Stock options or equity compensation");
-    }
-
-    return topics;
-  }
-
-  function buildConcernSummary(formData: FormData) {
-    const topics = getCheckedTopics(formData);
-
-    const primaryConcern = String(
-      formData.get("biggest_tax_concern") || "Not provided",
-    );
-
-    const planningGoal = String(
-      formData.get("planning_goal") || "Not provided",
-    );
-
-    const retirementAssets = String(
-      formData.get("retirement_assets") || "Not provided",
-    );
-
-    const desiredService = String(
-      formData.get("desired_service") || "Not provided",
-    );
-
-    const urgency = String(formData.get("urgency") || "Not provided");
-
-    const referralSource = String(
-      formData.get("referral_source") || "Not provided",
-    );
-
-    return [
-      "UNITY TAX OPPORTUNITY ASSESSMENT™",
-      `QUALIFICATION PROFILE: ${qualificationAnswers.profile || "Not provided"}`,
-      `QUALIFICATION INCOME: ${qualificationAnswers.income || "Not provided"}`,
-      `QUALIFICATION ASSETS: ${qualificationAnswers.assets || "Not provided"}`,
-      `QUALIFICATION CONCERN: ${qualificationAnswers.concern || "Not provided"}`,
-      `QUALIFICATION TEAM: ${qualificationAnswers.team || "Not provided"}`,
-      `PLANNING OPPORTUNITY RATING: ${getQualificationLabel()}`,
-      `SUGGESTED AREAS: ${getSuggestedOpportunities().join(", ")}`,
-      `PRIMARY CONCERN: ${primaryConcern}`,
-      `PLANNING GOAL: ${planningGoal}`,
-      `PLANNING TOPICS: ${
-        topics.length > 0 ? topics.join(", ") : "None selected"
-      }`,
-      `RETIREMENT ASSETS: ${retirementAssets}`,
-      `SERVICE INTEREST: ${desiredService}`,
-      `URGENCY: ${urgency}`,
-      `REFERRAL SOURCE: ${referralSource}`,
-    ].join("\n\n");
-  }
-
-  async function insertTaxLeadForLaunch(payloads: Record<string, unknown>[]) {
-    let lastError: unknown = null;
-
-    for (const payload of payloads) {
-      const { error } = await supabase.from("tax_leads").insert([payload]);
-
-      if (!error) {
-        return null;
-      }
-
-      lastError = error;
-      console.warn("Lead insert attempt failed. Trying launch-safe fallback.", error);
-    }
-
-    return lastError;
-  }
-
-
-  async function sendAssessmentEmails(payload: Record<string, unknown>) {
-    try {
-      const response = await fetch("/api/assessment-emails", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.warn("Assessment emails could not be sent.", errorText);
-      }
-    } catch (error) {
-      console.warn("Assessment emails could not be sent.", error);
-    }
-  }
-
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -429,116 +254,43 @@ export default function TaxOpportunityScanPage() {
 
     const formData = new FormData(form);
 
-    const leadScore = calculateLeadScore(formData);
-    const leadGrade = calculateLeadGrade(leadScore);
-    const concernSummary = buildConcernSummary(formData);
-
-    const fullLaunchPayload: Record<string, unknown> = {
-      first_name: String(formData.get("first_name") || ""),
-      last_name: String(formData.get("last_name") || ""),
-      email: String(formData.get("email") || ""),
-      phone: String(formData.get("phone") || ""),
-      household_income: String(formData.get("household_income") || ""),
-      investable_assets: String(formData.get("investable_assets") || ""),
-
-      business_owner: formData.get("business_owner") === "on",
-      retiring_soon: formData.get("retiring_soon") === "on",
-      charitable_giving: formData.get("charitable_giving") === "on",
-      current_advisor: formData.get("current_advisor") === "on",
-      current_cpa: formData.get("current_cpa") === "on",
-      upcoming_sale: formData.get("upcoming_sale") === "on",
-
-      biggest_tax_concern: concernSummary,
-      lead_score: leadScore,
-      lead_grade: leadGrade,
-      status: "new",
-    };
-
-    const corePayload: Record<string, unknown> = {
-      first_name: fullLaunchPayload.first_name,
-      last_name: fullLaunchPayload.last_name,
-      email: fullLaunchPayload.email,
-      phone: fullLaunchPayload.phone,
-      household_income: fullLaunchPayload.household_income,
-      investable_assets: fullLaunchPayload.investable_assets,
-      biggest_tax_concern: concernSummary,
-      lead_score: leadScore,
-      lead_grade: leadGrade,
-      status: "new",
-    };
-
-    const minimumPayload: Record<string, unknown> = {
-      first_name: fullLaunchPayload.first_name,
-      last_name: fullLaunchPayload.last_name,
-      email: fullLaunchPayload.email,
-      phone: fullLaunchPayload.phone,
-      biggest_tax_concern: concernSummary,
-      status: "new",
-    };
-
-    const error = await insertTaxLeadForLaunch([
-      fullLaunchPayload,
-      corePayload,
-      minimumPayload,
-    ]);
-
-    if (error) {
-      console.error(error);
-      setMessage(
-        "Something went wrong while submitting your assessment. Please try again.",
-      );
+    try {
+      const response = await fetch("/api/assessment-submit", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({fields:Object.fromEntries(formData),qualification:qualificationAnswers,attribution:getStoredAttribution()})
+      });
+      if (!response.ok) throw new Error("Submission failed");
+    } catch {
+      setMessage("Something went wrong while submitting your assessment. Please try again.");
       setIsSubmitting(false);
       return;
     }
 
-    await sendAssessmentEmails({
-      firstName: String(formData.get("first_name") || ""),
-      lastName: String(formData.get("last_name") || ""),
-      email: String(formData.get("email") || ""),
-      phone: String(formData.get("phone") || ""),
-      householdIncome: String(formData.get("household_income") || ""),
-      investableAssets: String(formData.get("investable_assets") || ""),
-      retirementAssets: String(formData.get("retirement_assets") || ""),
-      planningGoal: String(formData.get("planning_goal") || ""),
-      desiredService: String(formData.get("desired_service") || ""),
-      urgency: String(formData.get("urgency") || ""),
-      referralSource: String(formData.get("referral_source") || ""),
-      leadScore,
-      leadGrade,
-      qualificationProfile: qualificationAnswers.profile,
-      qualificationIncome: qualificationAnswers.income,
-      qualificationAssets: qualificationAnswers.assets,
-      qualificationConcern: qualificationAnswers.concern,
-      qualificationTeam: qualificationAnswers.team,
-      selectedTopics: getCheckedTopics(formData),
-      concernSummary,
-      calendlyLink: "https://calendly.com/wade-unitytaxplanning/30min",
-    });
-
     setValidationMessage("");
     setMissingRequiredFields([]);
     form.reset();
+    try { sessionStorage.setItem("unity-assessment-rating", String(calculateQualificationRating())); } catch { /* Confirmation still works without storage. */ }
     router.push("/thank-you");
   }
 
   const inputClasses =
-    "w-full rounded-2xl border-2 border-slate-300 bg-white px-4 py-4 text-base text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
+    "w-full rounded-2xl border-2 border-slate-300 bg-white px-4 py-4 text-base text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-[#b99a60] focus:ring-4 focus:ring-[#eadfc9]";
 
   const checkboxClasses =
-    "flex cursor-pointer items-start gap-4 rounded-2xl border-2 border-slate-200 bg-white p-5 transition hover:border-blue-500 hover:bg-blue-50";
+    "flex cursor-pointer items-start gap-4 rounded-2xl border-2 border-slate-200 bg-white p-5 transition hover:border-[#b99a60] hover:bg-[#f8f5ef]";
 
   return (
-    <main className="min-h-screen bg-white text-slate-950">
+    <main className="min-h-screen bg-[#f8f5ef] text-[#10243b]">
       <Navbar />
 
-      <section className="bg-slate-950 px-4 pb-20 pt-16 text-white sm:px-6 md:pb-28 md:pt-24">
+      <section className="bg-[#10243b] px-4 pb-20 pt-16 text-white sm:px-6 md:pb-28 md:pt-24">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
           <div className="lg:sticky lg:top-32">
-            <p className="mb-5 text-sm font-black uppercase tracking-[0.26em] text-blue-300 sm:text-base">
+            <p className="mb-5 text-sm font-black uppercase tracking-[0.26em] text-[#d6bc87] sm:text-base">
               Unity Tax Opportunity Assessment™
             </p>
 
-            <h1 className="mb-7 text-5xl font-black tracking-tight sm:text-6xl lg:text-7xl">
+            <h1 className="font-serif mb-7 text-5xl font-black tracking-tight sm:text-6xl lg:text-7xl">
               Let&apos;s find out what deserves a closer look.
             </h1>
 
@@ -548,14 +300,14 @@ export default function TaxOpportunityScanPage() {
               Tax Opportunity Assessment™.
             </p>
 
-            <div className="rounded-[2rem] border-2 border-blue-500 bg-slate-900 p-7 shadow-2xl shadow-blue-950/30">
+            <div className="rounded-[2rem] border-2 border-[#b99a60] bg-[#19334e] p-7 shadow-2xl shadow-black/10">
               <p className="mb-5 text-xl font-black text-white">
                 What happens next
               </p>
 
               <div className="space-y-5">
                 <div className="flex gap-4">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-black">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#98743b] text-sm font-black">
                     1
                   </div>
 
@@ -571,7 +323,7 @@ export default function TaxOpportunityScanPage() {
                 </div>
 
                 <div className="flex gap-4">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-black">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#98743b] text-sm font-black">
                     2
                   </div>
 
@@ -587,7 +339,7 @@ export default function TaxOpportunityScanPage() {
                 </div>
 
                 <div className="flex gap-4">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-black">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#98743b] text-sm font-black">
                     3
                   </div>
 
@@ -601,7 +353,7 @@ export default function TaxOpportunityScanPage() {
                 </div>
 
                 <div className="flex gap-4">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-black">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#98743b] text-sm font-black">
                     4
                   </div>
 
@@ -629,7 +381,7 @@ export default function TaxOpportunityScanPage() {
               className="rounded-[2rem] bg-white p-6 text-slate-950 shadow-2xl shadow-black/30 sm:p-8 lg:p-10"
             >
               <div className="mb-10">
-                <p className="mb-3 text-sm font-black uppercase tracking-[0.22em] text-blue-600">
+                <p className="mb-3 text-sm font-black uppercase tracking-[0.22em] text-[#80602b]">
                   Step One
                 </p>
 
@@ -799,8 +551,8 @@ export default function TaxOpportunityScanPage() {
               )}
 
               {qualificationComplete && (
-                <div className="mt-8 rounded-[2rem] border-2 border-blue-500 bg-slate-950 p-7 text-white shadow-xl shadow-blue-950/20">
-                  <p className="text-sm font-black uppercase tracking-[0.22em] text-blue-300">
+                <div className="mt-8 rounded-[2rem] border-2 border-[#b99a60] bg-[#10243b] p-7 text-white shadow-xl shadow-black/10">
+                  <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
                     Preliminary Result
                   </p>
 
@@ -817,9 +569,9 @@ export default function TaxOpportunityScanPage() {
                     {getSuggestedOpportunities().map((opportunity) => (
                       <div
                         key={opportunity}
-                        className="rounded-2xl border border-slate-700 bg-slate-900 p-4 text-sm font-black text-white"
+                        className="rounded-2xl border border-slate-700 bg-[#19334e] p-4 text-sm font-black text-white"
                       >
-                        <span className="mr-2 text-blue-300">✓</span>
+                        <span className="mr-2 text-[#d6bc87]">✓</span>
                         {opportunity}
                       </div>
                     ))}
@@ -832,7 +584,7 @@ export default function TaxOpportunityScanPage() {
                 onClick={handleContinueToAssessment}
                 className={`mt-8 w-full rounded-2xl px-6 py-5 text-lg font-black text-white shadow-xl transition ${
                   qualificationComplete
-                    ? "bg-blue-600 hover:bg-blue-500"
+                    ? "bg-[#80602b] hover:bg-[#98743b]"
                     : "bg-slate-700 hover:bg-slate-600"
                 }`}
               >
@@ -854,6 +606,7 @@ export default function TaxOpportunityScanPage() {
               onSubmit={handleSubmit}
               className="scroll-mt-8 rounded-[2rem] bg-white p-6 text-slate-950 shadow-2xl shadow-black/30 sm:p-8 lg:p-10"
             >
+              <div hidden aria-hidden="true"><label>Leave this field empty<input name="website_url" tabIndex={-1} autoComplete="off" /></label></div>
               <div className="mb-10">
                 <button
                   type="button"
@@ -863,12 +616,12 @@ export default function TaxOpportunityScanPage() {
                     setShowAssessment(false);
                     scrollToElement("tax-scan-qualification");
                   }}
-                  className="mb-6 rounded-full border-2 border-slate-300 px-5 py-3 text-sm font-black text-slate-700 hover:border-blue-500 hover:text-blue-600"
+                  className="mb-6 rounded-full border-2 border-slate-300 px-5 py-3 text-sm font-black text-slate-700 hover:border-[#b99a60] hover:text-[#80602b]"
                 >
                   ← Back to qualification
                 </button>
 
-                <p className="mb-3 text-sm font-black uppercase tracking-[0.22em] text-blue-600">
+                <p className="mb-3 text-sm font-black uppercase tracking-[0.22em] text-[#80602b]">
                   Full Assessment
                 </p>
 
@@ -899,12 +652,12 @@ export default function TaxOpportunityScanPage() {
 
               <section className="mb-10 border-b-2 border-slate-200 pb-10">
                 <div className="mb-6 flex items-center gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-950 text-sm font-black text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#10243b] text-sm font-black text-white">
                     1
                   </div>
 
                   <div>
-                    <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+                    <p className="text-sm font-black uppercase tracking-[0.18em] text-[#80602b]">
                       About You
                     </p>
                     <h3 className="text-2xl font-black">
@@ -993,12 +746,12 @@ export default function TaxOpportunityScanPage() {
 
               <section className="mb-10 border-b-2 border-slate-200 pb-10">
                 <div className="mb-6 flex items-center gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-950 text-sm font-black text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#10243b] text-sm font-black text-white">
                     2
                   </div>
 
                   <div>
-                    <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+                    <p className="text-sm font-black uppercase tracking-[0.18em] text-[#80602b]">
                       Financial Picture
                     </p>
                     <h3 className="text-2xl font-black">
@@ -1120,12 +873,12 @@ export default function TaxOpportunityScanPage() {
 
               <section className="mb-10 border-b-2 border-slate-200 pb-10">
                 <div className="mb-6 flex items-center gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-950 text-sm font-black text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#10243b] text-sm font-black text-white">
                     3
                   </div>
 
                   <div>
-                    <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+                    <p className="text-sm font-black uppercase tracking-[0.18em] text-[#80602b]">
                       Planning Topics
                     </p>
                     <h3 className="text-2xl font-black">
@@ -1301,12 +1054,12 @@ export default function TaxOpportunityScanPage() {
 
               <section className="mb-10 border-b-2 border-slate-200 pb-10">
                 <div className="mb-6 flex items-center gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-950 text-sm font-black text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#10243b] text-sm font-black text-white">
                     4
                   </div>
 
                   <div>
-                    <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+                    <p className="text-sm font-black uppercase tracking-[0.18em] text-[#80602b]">
                       Current Team
                     </p>
                     <h3 className="text-2xl font-black">
@@ -1366,12 +1119,12 @@ export default function TaxOpportunityScanPage() {
 
               <section className="mb-10 border-b-2 border-slate-200 pb-10">
                 <div className="mb-6 flex items-center gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-950 text-sm font-black text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#10243b] text-sm font-black text-white">
                     5
                   </div>
 
                   <div>
-                    <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+                    <p className="text-sm font-black uppercase tracking-[0.18em] text-[#80602b]">
                       Timing and Scope
                     </p>
                     <h3 className="text-2xl font-black">
@@ -1465,12 +1218,12 @@ export default function TaxOpportunityScanPage() {
 
               <section className="mb-10">
                 <div className="mb-6 flex items-center gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-950 text-sm font-black text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#10243b] text-sm font-black text-white">
                     6
                   </div>
 
                   <div>
-                    <p className="text-sm font-black uppercase tracking-[0.18em] text-blue-600">
+                    <p className="text-sm font-black uppercase tracking-[0.18em] text-[#80602b]">
                       Main Concern
                     </p>
                     <h3 className="text-2xl font-black">
@@ -1522,7 +1275,7 @@ export default function TaxOpportunityScanPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-6 w-full rounded-2xl bg-blue-600 px-6 py-5 text-lg font-black text-white shadow-xl transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-400"
+                className="mt-6 w-full rounded-2xl bg-[#80602b] px-6 py-5 text-lg font-black text-white shadow-xl transition hover:bg-[#98743b] disabled:cursor-not-allowed disabled:bg-slate-400"
               >
                 {isSubmitting
                   ? "Submitting Your Assessment..."

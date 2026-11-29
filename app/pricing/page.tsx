@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {"title":"Tax Advisory Memberships & Pricing","description":"Compare year-round tax planning and tax preparation memberships starting at $199 per month, plus upfront strategy fees.","alternates":{"canonical":"/pricing"},"openGraph":{"title":"Tax Advisory Memberships & Pricing","description":"Compare year-round tax planning and tax preparation memberships starting at $199 per month, plus upfront strategy fees.","url":"/pricing"}};
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import DisclosureFooter from "@/components/DisclosureFooter";
@@ -98,143 +100,40 @@ export default function PricingPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-white text-slate-950">
+    <main className="min-h-screen bg-[#f8f5ef] text-[#10243b]">
       <Navbar />
 
-      <section className="bg-slate-950 px-4 py-20 text-white sm:px-6 md:py-32">
+      <section className="bg-[#10243b] px-4 py-20 text-white sm:px-6 md:py-32">
         <div className="mx-auto max-w-7xl">
           <div className="max-w-5xl">
-            <p className="mb-6 text-sm font-black uppercase tracking-[0.28em] text-blue-300 sm:text-base">
+            <p className="mb-6 text-sm font-black uppercase tracking-[0.28em] text-[#d6bc87] sm:text-base">
               Pricing
             </p>
 
-            <h1 className="mb-8 text-5xl font-black tracking-tight sm:text-6xl md:text-8xl">
-              Tax planning should be clear before you begin.
+            <h1 className="font-serif mb-8 text-5xl font-black tracking-tight sm:text-6xl md:text-8xl">
+              Your year-round tax advisory partner.
             </h1>
 
             <p className="max-w-3xl text-xl font-medium leading-9 text-slate-300 sm:text-2xl">
-              These engagements are designed for families, business owners, and
+              Start with a free Tax Opportunity Assessment. Our engagements are designed for families, business owners, and
               investors who want proactive planning beyond basic tax
               preparation.
             </p>
           </div>
         </div>
       </section>
+      <section id="memberships" className="bg-[#f8f5ef] px-6 pt-14 pb-8 text-[#10243b]"><div className="mx-auto max-w-7xl"><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#80602b]">Ongoing tax advisory</p><h2 className="mt-4 font-serif text-4xl sm:text-5xl">Tax planning is not a once-a-year decision.</h2><p className="mt-5 max-w-3xl text-lg leading-8 text-slate-600">Choose the ongoing advisory relationship that fits your financial life. Each relationship begins with an initial tax strategy engagement, followed by year-round guidance.</p><div className="mt-10 grid gap-5 lg:grid-cols-3"><article className="flex flex-col border border-[#ded7ca] bg-white p-8"><h3 className="font-serif text-3xl">Essential</h3><p className="mt-5 text-4xl font-semibold text-[#10243b]">$199<span className="text-base font-normal text-slate-600"> / month</span></p><div className="mt-4 rounded-md border border-[#d6bc87] bg-[#f8f5ef] px-4 py-3 text-sm font-bold text-[#10243b]">✓ Annual Tax Preparation Included</div><div className="mt-4 border-y border-[#ded7ca] py-4"><p className="text-xs font-semibold uppercase tracking-wider text-[#80602b]">Upfront tax strategy fee</p><p className="mt-2 text-xl font-semibold">$500</p></div><ul className="mt-6 space-y-3 text-slate-700"><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Federal and one state individual tax return</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Annual tax strategy review</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Semiannual planning meetings</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Tax law updates</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Email support</li></ul><Link href="/tax-opportunity-scan" className="mt-8 block rounded-md bg-[#10243b] px-5 py-3 text-center font-semibold text-white">Discuss Essential</Link></article>
+<article className="flex flex-col border border-[#ded7ca] bg-white p-8"><h3 className="font-serif text-3xl">Advanced</h3><p className="mt-5 text-4xl font-semibold text-[#10243b]">$499<span className="text-base font-normal text-slate-600"> / month</span></p><div className="mt-4 rounded-md border border-[#d6bc87] bg-[#f8f5ef] px-4 py-3 text-sm font-bold text-[#10243b]">✓ Annual Tax Preparation Included</div><div className="mt-4 border-y border-[#ded7ca] py-4"><p className="text-xs font-semibold uppercase tracking-wider text-[#80602b]">Upfront tax strategy fee</p><p className="mt-2 text-xl font-semibold">$1,500</p></div><ul className="mt-6 space-y-3 text-slate-700"><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Federal and one state individual return, plus one business return within agreed scope</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Quarterly planning meetings</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Tax projections</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Strategy implementation coordination</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>CPA coordination</li></ul><Link href="/tax-opportunity-scan" className="mt-8 block rounded-md bg-[#10243b] px-5 py-3 text-center font-semibold text-white">Discuss Advanced</Link></article>
+<article className="flex flex-col border border-[#ded7ca] bg-white p-8"><h3 className="font-serif text-3xl">Private Advisory</h3><p className="mt-5 text-4xl font-semibold text-[#10243b]">$999<span className="text-base font-normal text-slate-600"> / month</span></p><div className="mt-4 rounded-md border border-[#d6bc87] bg-[#f8f5ef] px-4 py-3 text-sm font-bold text-[#10243b]">✓ Annual Tax Preparation Included</div><div className="mt-4 border-y border-[#ded7ca] py-4"><p className="text-xs font-semibold uppercase tracking-wider text-[#80602b]">Upfront tax strategy fee</p><p className="mt-2 text-xl font-semibold">Custom scope</p></div><ul className="mt-6 space-y-3 text-slate-700"><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Individual and business returns within agreed scope</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Complex business and personal tax planning</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Monthly strategy meetings</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Transaction planning</li><li className="flex gap-3"><span className="text-[#80602b]">✓</span>Priority access</li></ul><Link href="/tax-opportunity-scan" className="mt-8 block rounded-md bg-[#10243b] px-5 py-3 text-center font-semibold text-white">Discuss Private Advisory</Link></article></div><p className="mt-6 max-w-4xl text-sm leading-7 text-slate-600">Upfront fees are shown separately from monthly advisory fees. Final membership scope, initial planning fees, billing terms and coordination with existing Unity Financial Planning Group services are confirmed in writing before engagement. Annual tax preparation is included in memberships within the agreed scope. Additional entities, states, complex filings, bookkeeping, amended returns and tax representation may require separate fees. Investment advisory services are not included unless separately agreed. Tax savings are not guaranteed.</p></div></section>
 
-      <section className="px-4 py-20 sm:px-6 md:py-32">
+
+      <section className="px-6 pb-14 pt-4 sm:pb-20"><div className="mx-auto max-w-7xl border border-[#ded7ca] bg-white p-7 sm:p-10"><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#80602b]">Project-based tax planning</p><h2 className="mt-4 max-w-3xl font-serif text-3xl sm:text-4xl">Need guidance for a specific financial decision?</h2><p className="mt-4 max-w-3xl leading-7 text-slate-600">Not every situation requires an ongoing relationship. We offer focused tax planning engagements for specific opportunities, transactions and life events.</p><div className="mt-6 divide-y divide-[#ded7ca] border-y border-[#ded7ca]">{pricingPlans.map(plan => <div key={plan.name} className="flex flex-col gap-2 py-5 sm:flex-row sm:items-start sm:justify-between"><div className="max-w-2xl"><h3 className="font-serif text-xl">{plan.name}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{plan.description}</p></div><p className="shrink-0 font-semibold text-[#80602b]">{plan.price}</p></div>)}</div><Link href="/tax-opportunity-scan" className="mt-6 inline-flex rounded-md bg-[#10243b] px-6 py-3 font-semibold text-white">Discuss a one-time engagement</Link><p className="mt-4 text-sm leading-6 text-slate-600">Annual tax preparation is included in advisory memberships, not standalone engagements unless separately agreed.</p></div></section>
+
+
+      <section className="bg-[#10243b] px-4 py-20 text-white sm:px-6 md:py-32">
         <div className="mx-auto max-w-7xl">
           <div className="mb-14 max-w-4xl">
-            <p className="mb-4 text-sm font-black uppercase tracking-[0.24em] text-blue-600 sm:text-base">
-              Engagement Options
-            </p>
-
-            <h2 className="text-4xl font-black tracking-tight sm:text-5xl md:text-7xl">
-              Choose the level of review that fits your situation.
-            </h2>
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-3">
-            {pricingPlans.map((plan) => (
-              <article
-                key={plan.name}
-                className={`rounded-[2rem] border-2 p-8 shadow-xl transition hover:-translate-y-1 hover:shadow-2xl sm:p-9 ${
-                  plan.featured
-                    ? "border-blue-500 bg-slate-950 text-white shadow-blue-950/30"
-                    : "border-slate-300 bg-white text-slate-950"
-                }`}
-              >
-                {plan.featured && (
-                  <p className="mb-5 inline-block rounded-full bg-blue-500 px-4 py-2 text-sm font-black uppercase tracking-[0.18em] text-white">
-                    Most Popular
-                  </p>
-                )}
-
-                <h2 className="mb-5 text-3xl font-black tracking-tight">
-                  {plan.name}
-                </h2>
-
-                <p
-                  className={`mb-6 text-2xl font-black ${
-                    plan.featured ? "text-blue-300" : "text-blue-600"
-                  }`}
-                >
-                  {plan.price}
-                </p>
-
-                <p
-                  className={`mb-8 text-lg font-medium leading-8 ${
-                    plan.featured ? "text-slate-300" : "text-slate-600"
-                  }`}
-                >
-                  {plan.description}
-                </p>
-
-                <div className="mb-8">
-                  <h3 className="mb-4 text-sm font-black uppercase tracking-[0.2em]">
-                    Best For
-                  </h3>
-
-                  <ul className="space-y-3">
-                    {plan.bestFor.map((item) => (
-                      <li
-                        key={item}
-                        className={`flex gap-3 text-base font-medium leading-7 ${
-                          plan.featured ? "text-slate-300" : "text-slate-700"
-                        }`}
-                      >
-                        <span className="font-black text-blue-500">✓</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mb-8">
-                  <h3 className="mb-4 text-sm font-black uppercase tracking-[0.2em]">
-                    Includes
-                  </h3>
-
-                  <ul className="space-y-3">
-                    {plan.includes.map((item) => (
-                      <li
-                        key={item}
-                        className={`flex gap-3 text-base font-medium leading-7 ${
-                          plan.featured ? "text-slate-300" : "text-slate-700"
-                        }`}
-                      >
-                        <span className="font-black text-blue-500">✓</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  href={plan.href}
-                  className={`block rounded-2xl px-6 py-4 text-center text-base font-black ${
-                    plan.featured
-                      ? "bg-blue-500 text-white hover:bg-blue-400"
-                      : "bg-slate-950 text-white hover:bg-slate-800"
-                  }`}
-                >
-                  {plan.cta}
-                </Link>
-              </article>
-            ))}
-          </div>
-
-          <p className="mt-10 max-w-4xl text-base leading-7 text-slate-500">
-            Pricing may vary based on complexity, number of entities, number of
-            tax returns reviewed, number of accounts involved, timing, and the
-            level of coordination needed with outside professionals.
-          </p>
-        </div>
-      </section>
-
-      <section className="bg-slate-950 px-4 py-20 text-white sm:px-6 md:py-32">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-14 max-w-4xl">
-            <p className="mb-4 text-sm font-black uppercase tracking-[0.24em] text-blue-300 sm:text-base">
+            <p className="mb-4 text-sm font-black uppercase tracking-[0.24em] text-[#d6bc87] sm:text-base">
               Why Planning Costs More Than Tax Prep
             </p>
 
@@ -249,8 +148,8 @@ export default function PricingPage() {
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-[2rem] border-2 border-slate-700 bg-slate-900 shadow-2xl shadow-black/30">
-            <div className="grid grid-cols-3 bg-blue-600 text-white">
+          <div className="overflow-hidden rounded-[2rem] border-2 border-slate-700 bg-[#19334e] shadow-2xl shadow-black/30">
+            <div className="grid grid-cols-3 bg-[#80602b] text-white">
               <div className="p-4 text-xs font-black uppercase tracking-[0.16em] sm:p-6 sm:text-sm">
                 Service
               </div>
@@ -277,7 +176,7 @@ export default function PricingPage() {
                   {taxPrep}
                 </div>
 
-                <div className="p-4 text-center text-xl font-black text-blue-300 sm:p-6">
+                <div className="p-4 text-center text-xl font-black text-[#d6bc87] sm:p-6">
                   {taxPlanning}
                 </div>
               </div>
@@ -285,9 +184,7 @@ export default function PricingPage() {
           </div>
 
           <p className="mt-8 max-w-4xl text-base leading-7 text-slate-400">
-            Unity Tax Planning does not replace your CPA, tax preparer, or
-            attorney. The goal is to help identify planning opportunities and
-            coordinate implementation with the appropriate professionals.
+            Unity Tax Planning combines proactive strategy and tax preparation for members and coordinates with outside professionals as appropriate.
           </p>
         </div>
       </section>
@@ -295,7 +192,7 @@ export default function PricingPage() {
       <section className="px-4 py-20 sm:px-6 md:py-32">
         <div className="mx-auto max-w-7xl">
           <div className="mb-14 max-w-4xl">
-            <p className="mb-4 text-sm font-black uppercase tracking-[0.24em] text-blue-600 sm:text-base">
+            <p className="mb-4 text-sm font-black uppercase tracking-[0.24em] text-[#80602b] sm:text-base">
               Common Questions
             </p>
 
@@ -311,9 +208,7 @@ export default function PricingPage() {
               </h3>
 
               <p className="text-lg font-medium leading-8 text-slate-600">
-                No. This is proactive tax planning. Tax preparation is focused
-                on filing a return. Tax planning is focused on identifying
-                opportunities before decisions are made.
+                Annual tax preparation is included in ongoing memberships within the agreed scope. Standalone planning engagements focus on proactive strategy and do not include filing unless separately agreed.
               </p>
             </div>
 
@@ -323,9 +218,7 @@ export default function PricingPage() {
               </h3>
 
               <p className="text-lg font-medium leading-8 text-slate-600">
-                No. The goal is to work alongside your CPA or tax preparer by
-                providing planning ideas, coordination notes, and financial
-                planning context.
+                You may retain your existing CPA. We coordinate responsibilities and confirm preparation scope before engagement.
               </p>
             </div>
 
@@ -357,7 +250,7 @@ export default function PricingPage() {
           <div className="mt-10">
             <Link
               href="/faq"
-              className="inline-block w-full rounded-2xl border-2 border-slate-300 bg-white px-8 py-5 text-center text-lg font-black text-slate-950 shadow-lg hover:border-blue-500 hover:text-blue-600 sm:w-auto"
+              className="inline-block w-full rounded-2xl border-2 border-slate-300 bg-white px-8 py-5 text-center text-lg font-black text-slate-950 shadow-lg hover:border-[#b99a60] hover:text-[#80602b] sm:w-auto"
             >
               View All Frequently Asked Questions
             </Link>
@@ -365,13 +258,13 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="bg-blue-600 px-4 py-20 text-white sm:px-6 md:py-28">
+      <section className="bg-[#80602b] px-4 py-20 text-white sm:px-6 md:py-28">
         <div className="mx-auto max-w-5xl text-center">
           <h2 className="mb-8 text-4xl font-black tracking-tight sm:text-5xl md:text-7xl">
             Start with the right level of review.
           </h2>
 
-          <p className="mx-auto mb-10 max-w-3xl text-xl font-medium leading-9 text-blue-100 sm:text-2xl">
+          <p className="mx-auto mb-10 max-w-3xl text-xl font-medium leading-9 text-[#f8f5ef] sm:text-2xl">
             Begin with the intake form. If your situation requires a different
             level of planning, we will discuss that before any engagement
             begins.
@@ -380,14 +273,14 @@ export default function PricingPage() {
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
             <Link
               href="/tax-opportunity-scan"
-              className="inline-block w-full rounded-2xl bg-white px-8 py-5 text-lg font-black text-blue-600 shadow-xl hover:bg-blue-50 sm:w-auto"
+              className="inline-block w-full rounded-2xl bg-white px-8 py-5 text-lg font-black text-[#80602b] shadow-xl hover:bg-[#f8f5ef] sm:w-auto"
             >
-              Start My Tax Blind Spot Review
+              Start My Free Assessment
             </Link>
 
             <Link
               href="/how-it-works"
-              className="inline-block w-full rounded-2xl border-2 border-blue-300 px-8 py-5 text-lg font-black text-white hover:bg-blue-500 sm:w-auto"
+              className="inline-block w-full rounded-2xl border-2 border-[#d6bc87] px-8 py-5 text-lg font-black text-white hover:bg-[#98743b] sm:w-auto"
             >
               See How It Works
             </Link>

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = "https://unitytaxplanning.com";
+  const baseUrl = "https://www.unitytaxplanning.com";
 
   return {
     rules: [
@@ -10,6 +10,8 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: [
           "/admin/",
+          "/mission-control/",
+          "/api/",
           "/thank-you",
         ],
       },

@@ -1,3 +1,4 @@
+import {requireAdmin} from "@/lib/admin-api";
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { createClient } from "@supabase/supabase-js";
@@ -5,7 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const APPROVED_ADMIN_EMAIL = "wadermarcy@gmail.com";
+const APPROVED_ADMIN_ID = "0781a63f-69ff-435b-9b82-3df205cd4662";
 
 type GenerateBriefRequest = {
   leadId?: string;
@@ -100,9 +101,6 @@ function buildLeadContext(lead: LeadRecord) {
   return {
     lead_id: lead.id,
     submitted_at: lead.created_at,
-    name:
-      [lead.first_name, lead.last_name].filter(Boolean).join(" ") ||
-      "Unnamed lead",
     household_income: lead.household_income || "Not provided",
     investable_assets: lead.investable_assets || "Not provided",
     business_owner: Boolean(lead.business_owner),
@@ -146,6 +144,8 @@ function isValidAiBrief(value: unknown): value is AiBrief {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
   try {
     const accessToken = getBearerToken(request);
 
@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (user.email?.toLowerCase() !== APPROVED_ADMIN_EMAIL) {
+    if (user.id !== APPROVED_ADMIN_ID) {
       return NextResponse.json(
         {
           error: "This account is not authorized to generate AI briefs.",
@@ -266,6 +266,8 @@ export async function POST(request: NextRequest) {
 
     const response = await openai.responses.create({
       model: process.env.OPENAI_MODEL || "gpt-5-mini",
+      max_output_tokens: 4000,
+      store: false,
       instructions: `
 You are an internal tax-planning intake analyst supporting Unity Tax Planning.
 
@@ -409,7 +411,7 @@ ${JSON.stringify(leadContext, null, 2)}
     const outputText = response.output_text?.trim();
 
     if (!outputText) {
-      console.error("OpenAI returned no output text:", response);
+      console.error("OpenAI returned no output text");
 
       return NextResponse.json(
         {
@@ -425,9 +427,8 @@ ${JSON.stringify(leadContext, null, 2)}
 
     try {
       aiBrief = JSON.parse(outputText);
-    } catch (parseError) {
-      console.error("Could not parse AI brief JSON:", parseError);
-      console.error("Raw AI output:", outputText);
+    } catch {
+      console.error("Could not parse AI brief JSON");
 
       return NextResponse.json(
         {
@@ -440,7 +441,7 @@ ${JSON.stringify(leadContext, null, 2)}
     }
 
     if (!isValidAiBrief(aiBrief)) {
-      console.error("AI brief failed validation:", aiBrief);
+      console.error("AI brief failed validation");
 
       return NextResponse.json(
         {
@@ -498,7 +499,7 @@ ${JSON.stringify(leadContext, null, 2)}
       reviewed: updatedLead.ai_brief_reviewed,
     });
   } catch (error) {
-    console.error("Generate lead brief route error:", error);
+    console.error("Generate lead brief route error");
 
     const message =
       error instanceof Error

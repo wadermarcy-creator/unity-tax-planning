@@ -1,27 +1,16 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export default function DisclosureFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-slate-800 bg-slate-950 px-4 py-14 text-slate-400 sm:px-6">
+    <footer className="border-t border-slate-800 bg-[#10243b] px-4 py-14 text-slate-400 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 grid gap-8 border-b border-slate-800 pb-10 lg:grid-cols-[1fr_auto] lg:items-start">
           <div>
             <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-400 to-blue-700 shadow-lg shadow-blue-950/40">
-                <span className="text-xl font-black text-white">U</span>
-              </div>
-
-              <div className="leading-tight">
-                <p className="text-xl font-black tracking-tight text-white">
-                  UNITY
-                </p>
-
-                <p className="text-xs font-bold uppercase tracking-[0.24em] text-blue-300">
-                  Tax Planning
-                </p>
-              </div>
+              <Image src="/unity-tax-logo.PNG" alt="Unity Tax Planning" width={1664} height={928} className="h-16 w-auto object-contain sm:h-20" />
             </Link>
 
             <p className="mt-5 max-w-2xl text-sm font-medium leading-7 text-slate-400">
@@ -61,7 +50,7 @@ export default function DisclosureFooter() {
 
             <Link
               href="/tax-opportunity-scan"
-              className="text-blue-300 transition hover:text-blue-200"
+              className="text-[#d6bc87] transition hover:text-white"
             >
               Start a Review
             </Link>
