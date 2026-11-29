@@ -18,102 +18,12 @@ import {
 } from "lucide-react";
 
 const navSections = [
-  {
-    label: "Home",
-    items: [
-      {
-        label: "Morning Brief",
-        href: "/mission-control",
-        icon: LayoutDashboard,
-      },
-      {
-        label: "Pipeline",
-        href: "/mission-control/pipeline",
-        icon: BriefcaseBusiness,
-      },
-      {
-        label: "Revenue Intelligence",
-        href: "/mission-control/revenue",
-        icon: TrendingUp,
-      },
-    ],
-  },
-  {
-    label: "Leads",
-    items: [
-      {
-        label: "Assessments",
-        href: "/mission-control/assessments",
-        icon: FileText,
-      },
-      {
-        label: "Prospects",
-        href: "/mission-control/prospects",
-        icon: Users,
-      },
-      {
-        label: "Clients",
-        href: "/mission-control/clients",
-        icon: UserRound,
-      },
-      {
-        label: "Client Copilot",
-        href: "/mission-control/client-copilot",
-        icon: UserRound,
-      },
-    ],
-  },
-  {
-    label: "Marketing",
-    items: [
-      { label: "Insights Publisher", href: "/mission-control/insights", icon: FileText },
-      {
-        label: "Campaign Watch",
-        href: "/mission-control/campaign-watch",
-        icon: BarChart3,
-      },
-      {
-        label: "Campaigns",
-        href: "/mission-control/marketing/campaigns",
-        icon: Megaphone,
-      },
-      {
-        label: "Campaign Factory",
-        href: "/mission-control/marketing/campaign-factory",
-        icon: Factory,
-      },
-      {
-        label: "Landing Pages",
-        href: "/mission-control/marketing/landing-pages",
-        icon: ScrollText,
-      },
-    ],
-  },
-  {
-    label: "AI Tools",
-    items: [
-      {
-        label: "Opportunity Engine",
-        href: "/mission-control/opportunity-engine",
-        icon: Brain,
-      },
-      {
-        label: "Strategy Builder",
-        href: "/mission-control/strategy-builder",
-        icon: ScrollText,
-      },
-    ],
-  },
-  {
-    label: "Operations",
-    items: [
-      {
-        label: "Reports",
-        href: "/mission-control/reports",
-        icon: BarChart3,
-      },
-    ],
-  },
+ {label:"Command Center",items:[{label:"Morning Brief",href:"/mission-control",icon:LayoutDashboard}]},
+ {label:"Relationships",items:[{label:"Assessments",href:"/mission-control/assessments",icon:FileText},{label:"Prospects",href:"/mission-control/prospects",icon:Users},{label:"Clients",href:"/mission-control/clients",icon:UserRound},{label:"Pipeline",href:"/mission-control/pipeline",icon:BriefcaseBusiness}]},
+ {label:"Revenue",items:[{label:"Revenue Intelligence",href:"/mission-control/revenue",icon:TrendingUp},{label:"Reports",href:"/mission-control/reports",icon:BarChart3}]},
+ {label:"Marketing",items:[{label:"Campaign Watch",href:"/mission-control/campaign-watch",icon:BarChart3},{label:"Campaigns",href:"/mission-control/marketing/campaigns",icon:Megaphone},{label:"Campaign Factory",href:"/mission-control/marketing/campaign-factory",icon:Factory},{label:"Landing Pages",href:"/mission-control/marketing/landing-pages",icon:ScrollText}]},
+ {label:"Planning Studio",items:[{label:"Opportunity Engine",href:"/mission-control/opportunity-engine",icon:Brain},{label:"Strategy Builder",href:"/mission-control/strategy-builder",icon:ScrollText},{label:"Client Copilot",href:"/mission-control/client-copilot",icon:UserRound}]},
+ {label:"Insights",items:[{label:"Insights Publisher",href:"/mission-control/insights",icon:FileText}]}
 ];
 
 export default function Sidebar() {
@@ -136,12 +46,12 @@ export default function Sidebar() {
         </p>
       </Link>
 
-      <nav className="space-y-6">
+      <nav className="space-y-3">
         {navSections.map((section) => (
-          <div key={section.label}>
-            <p className="mb-2 px-3 text-[0.68rem] font-black uppercase tracking-[0.24em] text-[#d6bc87]">
+          <details key={`${section.label}-${pathname}`} open={section.items.some(item => item.href === "/mission-control" ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"))}>
+            <summary className="cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[#d6bc87]">
               {section.label}
-            </p>
+            </summary>
 
             <div className="space-y-1">
               {section.items.map((item) => {
@@ -157,7 +67,7 @@ export default function Sidebar() {
                   <Link
                     key={`${section.label}-${item.label}`}
                     href={item.href}
-                    className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-black transition ${
+                    className={`flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium transition ${
                       isActive
                         ? "bg-[#d6bc87] text-[#10243b] shadow-sm"
                         : "text-slate-300 hover:bg-white/10 hover:text-white"
@@ -169,7 +79,7 @@ export default function Sidebar() {
                 );
               })}
             </div>
-          </div>
+          </details>
         ))}
       </nav>
     </aside>
