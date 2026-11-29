@@ -46,9 +46,9 @@ const resources: Resource[] = [
   {
     title: "Tax Planning Checklist",
     description:
-      "Use the prep list below to gather tax returns, account statements, and planning documents.",
-    href: "#preparation-checklist",
-    eyebrow: "On this page",
+      "Open a printable checklist of documents to prepare for your review.",
+    href: "/tax-planning-checklist",
+    eyebrow: "Open checklist",
   },
   {
     title: "Sample Tax Plans",
