@@ -1,3 +1,4 @@
+import {requireAdmin} from "@/lib/admin-api";
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { createClient } from "@supabase/supabase-js";
@@ -143,6 +144,8 @@ function isValidAiBrief(value: unknown): value is AiBrief {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
   try {
     const accessToken = getBearerToken(request);
 
