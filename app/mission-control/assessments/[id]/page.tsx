@@ -108,6 +108,7 @@ function getFollowUpSuppressionReason(status: string | null) {
 }
 
 function getLastEmailEvent(events: EmailEvent[]) {
+  events = events.filter(event => event.status === "sent");
   if (events.length === 0) return null;
 
   return [...events].sort(
@@ -119,7 +120,7 @@ function getLastEmailEvent(events: EmailEvent[]) {
 function getNextEmailDue(events: EmailEvent[], currentStatus: string) {
   if (suppressedFollowUpStatuses.includes(currentStatus)) return "Suppressed";
 
-  const sentTypes = new Set(events.map((event) => event.email_type));
+  const sentTypes = new Set(events.filter(event => event.status === "sent").map((event) => event.email_type));
   const nextEmail = followUpSequence.find((email) => !sentTypes.has(email.type));
 
   return nextEmail ? nextEmail.label : "Sequence complete";
@@ -399,6 +400,7 @@ export default function AssessmentDetailPage() {
   const params = useParams();
   const id = String(params.id || "");
 
+  const [tab, setTab] = useState("Overview");
   const [lead, setLead] = useState<Lead | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
@@ -664,7 +666,7 @@ export default function AssessmentDetailPage() {
   const followUpsSuppressed = suppressedFollowUpStatuses.includes(currentStatus);
   const lastEmailEvent = getLastEmailEvent(emailEvents);
   const nextEmailDue = getNextEmailDue(emailEvents, currentStatus);
-  const sentEmailTypes = new Set(emailEvents.map((event) => event.email_type));
+  const sentEmailTypes = new Set(emailEvents.filter(event => event.status === "sent").map((event) => event.email_type));
 
   return (
     <div className="min-h-screen">
@@ -718,171 +720,112 @@ export default function AssessmentDetailPage() {
           </div>
         </div>
 
-        <section className="mb-8 rounded-xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 p-6 shadow-2xl shadow-blue-950/20 md:p-7">
-          <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr] xl:items-stretch">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.24em] text-[#d6bc87]">
-                Executive recommendation
+        <section className="mb-6 rounded-xl border border-white/10 bg-[#162d46] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div><p className="text-sm text-[#d6bc87]">{opportunityLabel} · Score {priorityScore}</p><p className="mt-2 text-lg font-semibold text-white">{nextBestAction}</p></div>
+            <label className="text-sm text-slate-300">Pipeline stage <select aria-label="Pipeline stage" value={currentStatus} disabled={isUpdatingStatus} onChange={e=>{const next=e.target.value;if(["archived","closed","client"].includes(next)&&!window.confirm("Change stage to "+next+"?"))return;void updateStatus(next);}} className="ml-2 rounded-lg border border-white/20 bg-[#1b334d] p-3 text-white">{pipelineStages.map(stage=><option key={stage.value} value={stage.value}>{stage.label}</option>)}</select></label>
+          </div>
+          {statusMessage && <p role="status" className="mt-3 text-sm text-slate-300">{statusMessage}</p>}
+          <div className="mt-4 flex flex-wrap gap-3">{mailHref && <a className="rounded-lg bg-[#80602c] px-4 py-2 text-white" href={mailHref}>Email prospect</a>}{phoneHref && <a className="rounded-lg border border-white/20 px-4 py-2 text-white" href={phoneHref}>Call prospect</a>}<a href={calendlyUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-white/20 px-4 py-2 text-white">Calendly</a></div>
+        </section>
+        <nav aria-label="Assessment sections" className="mb-6 flex flex-wrap gap-2 border-b border-white/10 pb-3">{["Overview","Assessment","Outreach","Planning"].map(name=><button key={name} type="button" aria-pressed={tab===name} onClick={()=>setTab(name)} className={`rounded-lg px-5 py-3 text-sm font-semibold ${tab===name?"bg-[#d6bc87] text-[#10243b]":"text-slate-300 hover:bg-[#1b334d]"}`}>{name}</button>)}</nav>
+        {tab==="Overview" && <div className="grid gap-5 xl:grid-cols-2"><div className="space-y-5"><article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
+                Contact
               </p>
 
-              <h1 className="mt-4 text-3xl font-black tracking-tight text-white md:text-3xl">
-                {["new","reviewing"].includes(currentStatus) ? `${opportunityLabel} assessment requiring ${priorityScore >= 100 ? "fast follow-up" : "advisor review"}.` : `${statusLabel} assessment`}
-              </h1>
+              <div className="mt-5 space-y-4">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
+                    Name
+                  </p>
+                  <p className="mt-1 font-black text-white">
+                    {getFullName(lead)}
+                  </p>
+                </div>
 
-              <p className="mt-5 max-w-4xl text-base font-medium leading-8 text-slate-300 md:text-lg">
-                {executiveRecommendation}
-              </p>
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
+                    Email
+                  </p>
+                  <p className="mt-1 break-words font-bold text-slate-300">
+                    {lead.email || "—"}
+                  </p>
+                </div>
 
-              <div className="mt-6 flex flex-wrap gap-3">
-                {mailHref ? (
-                  <a
-                    href={mailHref}
-                    className="rounded-2xl bg-[#80602c] px-5 py-3 text-sm font-black text-white shadow-lg shadow-blue-950/30 transition hover:bg-[#92723b]"
-                  >
-                    Email Prospect
-                  </a>
-                ) : (
-                  <span className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-3 text-sm font-black text-slate-600">
-                    No Email
-                  </span>
-                )}
-
-                {phoneHref ? (
-                  <a
-                    href={phoneHref}
-                    className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-black text-emerald-300 transition hover:border-emerald-400 hover:text-emerald-200"
-                  >
-                    Call Prospect
-                  </a>
-                ) : (
-                  <span className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-3 text-sm font-black text-slate-600">
-                    No Phone
-                  </span>
-                )}
-
-                <a
-                  href={calendlyUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-3 text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87]"
-                >
-                  Open Calendly
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(introEmail, "Intro email copied.")}
-                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
-                >
-                  Copy Intro Email
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(callScript, "Call script copied.")}
-                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
-                >
-                  Copy Call Script
-                </button>
-
-                <Link
-                  href="/mission-control/strategy-builder"
-                  onClick={() => saveHandoff("strategy-builder")}
-                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-3 text-sm font-black text-[#d6bc87] transition hover:border-violet-400 hover:text-[#d6bc87]"
-                >
-                  Send to Strategy Builder
-                </Link>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-              <div className="rounded-[1.5rem] border border-white/10 bg-[#162d46] p-5">
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                  Priority Score
-                </p>
-                <div className="mt-3 flex items-end gap-3">
-                  <p className="text-5xl font-black text-white">{priorityScore}</p>
-                  <span
-                    className={`mb-1 rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em] ${opportunityTone}`}
-                  >
-                    {opportunityLabel}
-                  </span>
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
+                    Phone
+                  </p>
+                  <p className="mt-1 font-bold text-slate-300">
+                    {lead.phone || "—"}
+                  </p>
                 </div>
               </div>
-
-              <div className="rounded-[1.5rem] border border-white/10 bg-[#162d46] p-5">
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                  Projected Annual Revenue
-                </p>
-                <p className="mt-3 text-3xl font-black text-white">
-                  {projectedRevenue.label}
-                </p>
-                <p className="mt-2 text-sm font-medium leading-6 text-slate-500">
-                  Heuristic estimate based on score and opportunity profile.
-                </p>
-              </div>
-
-              <div className="rounded-[1.5rem] border border-white/10 bg-[#162d46] p-5">
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                  Next Best Action
-                </p>
-                <p className="mt-3 text-sm font-bold leading-6 text-slate-300">
-                  {nextBestAction}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="mb-8 rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
-          <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
-                Pipeline Status
+            </article><article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+              <p className="text-sm font-black uppercase tracking-[0.22em] text-orange-300">
+                Financial Snapshot
               </p>
 
-              <h2 className="mt-3 text-2xl font-black text-white">
-                Move this prospect through the workflow
-              </h2>
-            </div>
-
-            {statusMessage && (
-              <p className="rounded-2xl border border-white/10 bg-[#1b334d] px-4 py-3 text-sm font-bold text-slate-300">
-                {statusMessage}
-              </p>
-            )}
-          </div>
-
-          <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
-            {pipelineStages.map((stage) => {
-              const isActive = currentStatus === stage.value;
-
-              return (
-                <button
-                  key={stage.value}
-                  type="button"
-                  disabled={isUpdatingStatus}
-                  onClick={() => updateStatus(stage.value)}
-                  className={`rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                    isActive
-                      ? "border-[#d6bc87] bg-[#80602c] text-white shadow-lg shadow-blue-950/30"
-                      : "border-white/10 bg-[#1b334d] text-slate-400 hover:border-[#d6bc87] hover:text-white"
-                  }`}
-                >
-                  <p className="text-xs font-black uppercase tracking-[0.18em]">
-                    Stage
+              <div className="mt-5 grid gap-4">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
+                    Household Income
                   </p>
-                  <p className="mt-2 text-base font-black">{stage.label}</p>
-                  <p className="mt-2 text-xs font-bold leading-5 opacity-75">{stage.description}</p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+                  <p className="mt-2 font-black text-white">
+                    {lead.household_income || "—"}
+                  </p>
+                </div>
 
-        <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-          <section className="space-y-6">
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
+                    Investable Assets
+                  </p>
+                  <p className="mt-2 font-black text-white">
+                    {lead.investable_assets || "—"}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
+                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
+                    Submitted
+                  </p>
+                  <p className="mt-2 font-black text-white">
+                    {formatDate(lead.created_at)}
+                  </p>
+                </div>
+              </div>
+            </article></div><div className="space-y-5"><AdvisorNotes leadId={lead.id}/><article className="rounded-xl border border-white/10 bg-[#162d46] p-6"><p className="text-[#d6bc87] font-semibold">Review focus</p><p className="mt-3 text-slate-200">{executiveRecommendation}</p></article></div></div>}
+        {tab==="Assessment" && <div className="space-y-5"><article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                <div>
+                  <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
+                    Assessment Summary
+                  </p>
+
+                  <h2 className="mt-3 text-2xl font-black text-white">
+                    Tax concern and context
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyToClipboard(
+                      lead.biggest_tax_concern || "No assessment summary provided.",
+                      "Assessment summary copied.",
+                    )
+                  }
+                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-4 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
+                >
+                  Copy Summary
+                </button>
+              </div>
+
+              <div className="mt-6 whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#1b334d] p-6 text-sm font-medium leading-7 text-slate-300">
+                {lead.biggest_tax_concern || "No assessment summary provided."}
+              </div>
+            </article><article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div>
                   <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
@@ -925,11 +868,8 @@ export default function AssessmentDetailPage() {
                   </div>
                 ))}
               </div>
-            </article>
-
-            <AdvisorNotes leadId={lead.id} />
-
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+            </article></div>}
+        {tab==="Outreach" && <div className="space-y-5"><article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div>
                   <p className="text-sm font-black uppercase tracking-[0.22em] text-emerald-300">
@@ -999,256 +939,7 @@ export default function AssessmentDetailPage() {
                   </button>
                 </div>
               </div>
-            </article>
-
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
-              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                <div>
-                  <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
-                    Assessment Summary
-                  </p>
-
-                  <h2 className="mt-3 text-2xl font-black text-white">
-                    Tax concern and context
-                  </h2>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    copyToClipboard(
-                      lead.biggest_tax_concern || "No assessment summary provided.",
-                      "Assessment summary copied.",
-                    )
-                  }
-                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-4 py-3 text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
-                >
-                  Copy Summary
-                </button>
-              </div>
-
-              <div className="mt-6 whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#1b334d] p-6 text-sm font-medium leading-7 text-slate-300">
-                {lead.biggest_tax_concern || "No assessment summary provided."}
-              </div>
-            </article>
-
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-emerald-300">
-                Likely Planning Opportunities
-              </p>
-
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {opportunities.map((opportunity) => (
-                  <div
-                    key={opportunity}
-                    className="rounded-2xl border border-white/10 bg-[#1b334d] p-5"
-                  >
-                    <p className="font-black text-white">{opportunity}</p>
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
-                      Review applicability, timing, tax professional
-                      coordination, and implementation complexity.
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </article>
-          </section>
-
-          <aside className="space-y-6">
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
-                One-Click Actions
-              </p>
-
-              <div className="mt-5 grid gap-3">
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(introEmail, "Intro email copied.")}
-                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-4 text-left text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87]"
-                >
-                  Copy Intro Email
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(callScript, "Call script copied.")}
-                  className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-left text-sm font-black text-emerald-300 transition hover:border-emerald-400 hover:text-emerald-200"
-                >
-                  Copy Call Script
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(firstCallAgenda, "First-call agenda copied.")}
-                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-4 text-left text-sm font-black text-[#d6bc87] transition hover:border-violet-400 hover:text-[#d6bc87]"
-                >
-                  Copy First-Call Agenda
-                </button>
-
-                <Link
-                  href="/mission-control/client-copilot"
-                  onClick={() => saveHandoff("client-copilot")}
-                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-4 text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87]"
-                >
-                  Send to Client Copilot
-                </Link>
-
-                <Link
-                  href="/mission-control/opportunity-engine"
-                  onClick={() => saveHandoff("opportunity-engine")}
-                  className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-sm font-black text-emerald-300 transition hover:border-emerald-400 hover:text-emerald-200"
-                >
-                  Open in Opportunity Engine
-                </Link>
-
-                <Link
-                  href="/mission-control/strategy-builder"
-                  onClick={() => saveHandoff("strategy-builder")}
-                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-4 text-sm font-black text-[#d6bc87] transition hover:border-violet-400 hover:text-[#d6bc87]"
-                >
-                  Build Strategy
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(leadBrief, "Full assessment brief copied.")}
-                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-4 text-left text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
-                >
-                  Copy Full Brief
-                </button>
-              </div>
-            </article>
-
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
-                Contact
-              </p>
-
-              <div className="mt-5 space-y-4">
-                <div>
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
-                    Name
-                  </p>
-                  <p className="mt-1 font-black text-white">
-                    {getFullName(lead)}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
-                    Email
-                  </p>
-                  <p className="mt-1 break-words font-bold text-slate-300">
-                    {lead.email || "—"}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
-                    Phone
-                  </p>
-                  <p className="mt-1 font-bold text-slate-300">
-                    {lead.phone || "—"}
-                  </p>
-                </div>
-              </div>
-            </article>
-
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-orange-300">
-                Financial Snapshot
-              </p>
-
-              <div className="mt-5 grid gap-4">
-                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
-                    Household Income
-                  </p>
-                  <p className="mt-2 font-black text-white">
-                    {lead.household_income || "—"}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
-                    Investable Assets
-                  </p>
-                  <p className="mt-2 font-black text-white">
-                    {lead.investable_assets || "—"}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
-                  <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
-                    Submitted
-                  </p>
-                  <p className="mt-2 font-black text-white">
-                    {formatDate(lead.created_at)}
-                  </p>
-                </div>
-              </div>
-            </article>
-
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-slate-400">
-                Workflow Status
-              </p>
-
-              <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#1b334d] p-5">
-                <div>
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                    Current Stage
-                  </p>
-                  <p className="mt-2 text-xl font-black text-white">{statusLabel}</p>
-                </div>
-
-                <span className={`rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em] ${getStatusTone(currentStatus)}`}>
-                  {statusLabel}
-                </span>
-              </div>
-
-              <div className="mt-4 grid gap-3">
-                <button
-                  type="button"
-                  onClick={() => updateStatus("contacted")}
-                  disabled={isUpdatingStatus}
-                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-3 text-left text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  Mark Contacted
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => updateStatus("client")}
-                  disabled={isUpdatingStatus}
-                  className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-left text-sm font-black text-emerald-300 transition hover:border-emerald-400 hover:text-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  Move to Client
-                </button>
-
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                  <button
-                    type="button"
-                    onClick={() => updateStatus("closed")}
-                    disabled={isUpdatingStatus}
-                    className="rounded-2xl border border-orange-500/30 bg-orange-500/10 px-5 py-3 text-left text-sm font-black text-orange-300 transition hover:border-orange-400 hover:text-orange-200 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    Close
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => updateStatus("archived")}
-                    disabled={isUpdatingStatus}
-                    className="rounded-2xl border border-slate-700 bg-[#1b334d] px-5 py-3 text-left text-sm font-black text-slate-300 transition hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    Archive
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+            </article><article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
@@ -1358,32 +1049,89 @@ export default function AssessmentDetailPage() {
               >
                 Refresh Email Status
               </button>
-            </article>
-
-            <article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
-              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
-                Suggested Next Actions
+            </article></div>}
+        {tab==="Planning" && <div className="space-y-5"><article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+              <p className="text-sm font-black uppercase tracking-[0.22em] text-emerald-300">
+                Likely Planning Opportunities
               </p>
 
-              <div className="mt-5 space-y-3">
-                {[
-                  nextBestAction,
-                  "Review full assessment summary",
-                  "Identify top three planning opportunities",
-                  "Confirm CPA and advisor involvement",
-                  "Prepare first-call agenda",
-                ].map((task) => (
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {opportunities.map((opportunity) => (
                   <div
-                    key={task}
-                    className="rounded-2xl border border-white/10 bg-[#1b334d] p-4 text-sm font-bold leading-6 text-slate-300"
+                    key={opportunity}
+                    className="rounded-2xl border border-white/10 bg-[#1b334d] p-5"
                   >
-                    {task}
+                    <p className="font-black text-white">{opportunity}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-500">
+                      Review applicability, timing, tax professional
+                      coordination, and implementation complexity.
+                    </p>
                   </div>
                 ))}
               </div>
-            </article>
-          </aside>
-        </div>
+            </article><article className="rounded-xl border border-white/10 bg-[#162d46] p-6 shadow-xl shadow-black/20">
+              <p className="text-sm font-black uppercase tracking-[0.22em] text-[#d6bc87]">
+                One-Click Actions
+              </p>
+
+              <div className="mt-5 grid gap-3">
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(introEmail, "Intro email copied.")}
+                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-4 text-left text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87]"
+                >
+                  Copy Intro Email
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(callScript, "Call script copied.")}
+                  className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-left text-sm font-black text-emerald-300 transition hover:border-emerald-400 hover:text-emerald-200"
+                >
+                  Copy Call Script
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(firstCallAgenda, "First-call agenda copied.")}
+                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-4 text-left text-sm font-black text-[#d6bc87] transition hover:border-violet-400 hover:text-[#d6bc87]"
+                >
+                  Copy First-Call Agenda
+                </button>
+
+                <Link
+                  href="/mission-control/client-copilot"
+                  onClick={() => saveHandoff("client-copilot")}
+                  className="rounded-2xl border border-[#d6bc87]/30 bg-[#d6bc87]/10 px-5 py-4 text-sm font-black text-[#d6bc87] transition hover:border-blue-400 hover:text-[#d6bc87]"
+                >
+                  Send to Client Copilot
+                </Link>
+
+                <Link
+                  href="/mission-control/opportunity-engine"
+                  onClick={() => saveHandoff("opportunity-engine")}
+                  className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4 text-sm font-black text-emerald-300 transition hover:border-emerald-400 hover:text-emerald-200"
+                >
+                  Open in Opportunity Engine
+                </Link>
+
+                <Link
+                  href="/mission-control/strategy-builder"
+                  onClick={() => saveHandoff("strategy-builder")}
+                  className="rounded-2xl border border-violet-500/30 bg-violet-500/10 px-5 py-4 text-sm font-black text-[#d6bc87] transition hover:border-violet-400 hover:text-[#d6bc87]"
+                >
+                  Build Strategy
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(leadBrief, "Full assessment brief copied.")}
+                  className="rounded-2xl border border-white/10 bg-[#1b334d] px-5 py-4 text-left text-sm font-black text-slate-300 transition hover:border-[#d6bc87] hover:text-white"
+                >
+                  Copy Full Brief
+                </button>
+              </div>
+            </article></div>}
       </div>
     </div>
   );
