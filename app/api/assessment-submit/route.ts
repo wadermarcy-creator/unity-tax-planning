@@ -1,3 +1,4 @@
+import "server-only";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 type AssessmentEmailPayload = {
@@ -239,9 +240,16 @@ export async function POST(request: Request) {
     if (!request.headers.get("content-type")?.includes("application/json")) return NextResponse.json({ok:false},{status:415});
     const origin = request.headers.get("origin");
     if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ok:false},{status:403});
-    const raw = await request.text();
-    if (raw.length > 24000) return NextResponse.json({ok:false},{status:413});
-    const body = JSON.parse(raw);
+    const reader = request.body?.getReader();
+    if (!reader) return NextResponse.json({ok:false},{status:400});
+    const decoder = new TextDecoder(); let raw = ""; let bytes = 0;
+    for (;;) { const {done,value}=await reader.read(); if(done)break; bytes+=value.byteLength; if(bytes>24000){await reader.cancel();return NextResponse.json({ok:false},{status:413});} raw+=decoder.decode(value,{stream:true}); }
+    raw+=decoder.decode();
+    let body; try { body=JSON.parse(raw); } catch { return NextResponse.json({ok:false},{status:400}); }
+    if (!body || typeof body !== "object" || !body.fields || typeof body.fields !== "object" || !body.qualification || typeof body.qualification !== "object") return NextResponse.json({ok:false},{status:400});
+    if (body.fields.website_url) return NextResponse.json({ok:false},{status:400});
+    const fieldsAllowed: Record<string,string[]> = {"household_income":["Under $150k","$150k - $250k","$250k - $500k","$500k - $1M","$1M+"],"investable_assets":["Under $250k","$250k - $500k","$500k - $1M","$1M - $5M","$5M+"],"retirement_assets":["Under $250k","$250k - $500k","$500k - $1M","$1M - $3M","$3M+"],"planning_goal":["Reduce lifetime taxes","Prepare for retirement","Improve business tax planning","Plan for a large sale or capital gain","Improve investment tax efficiency","Give to charity more efficiently","Coordinate tax, estate, and financial planning","I am not sure yet"],"desired_service":["Unity Tax Opportunity Assessment™","Comprehensive Tax Strategy Review","Advanced Planning or Family Office Coordination","I am not sure yet"],"urgency":["Within 30 days","Within 3 months","This year","Just exploring for now"],"referral_source":["Friend, family member, or client","Financial advisor","CPA or tax professional","Attorney","Google or another search engine","LinkedIn or social media","Unity Financial Planning Group","Other"]};
+    const qualificationAllowed: Record<string,string[]> = {"profile":["Business owner","High-income W-2 professional","Real estate investor","Retired or approaching retirement","Other"],"income":["Under $150k","$150k - $250k","$250k - $500k","$500k - $1M","$1M+"],"assets":["Under $250k","$250k - $500k","$500k - $1M","$1M - $5M","$5M+"],"concern":["Paying too much in taxes","Business tax planning","Selling a business or asset","Retirement tax strategy","Capital gains","Estate or legacy planning","I am not sure yet"],"team":["CPA and financial advisor","CPA only","Financial advisor only","Neither"]};
     const formData = new FormData();
     const required = ["first_name","last_name","email","household_income","investable_assets","planning_goal","desired_service","urgency","biggest_tax_concern"];
     const optional = ["phone","retirement_assets","referral_source","business_owner","retiring_soon","charitable_giving","current_advisor","current_cpa","upcoming_sale","taxable_investments","large_retirement_accounts","estate_planning","stock_compensation"];
@@ -249,13 +257,17 @@ export async function POST(request: Request) {
       const value = body.fields?.[key];
       if (value === undefined && !required.includes(key)) continue;
       if (typeof value !== "string" || value.length > (key === "biggest_tax_concern" ? 4000 : 300) || (required.includes(key) && !value.trim())) return NextResponse.json({ok:false},{status:400});
-      formData.set(key,value.trim());
+      const trimmed=value.trim();
+      if(fieldsAllowed[key] && trimmed && !fieldsAllowed[key].includes(trimmed)) return NextResponse.json({ok:false},{status:400});
+      if (["business_owner","retiring_soon","charitable_giving","current_advisor","current_cpa","upcoming_sale","taxable_investments","large_retirement_accounts","estate_planning","stock_compensation"].includes(key) && trimmed !== "on") return NextResponse.json({ok:false},{status:400});
+      formData.set(key,trimmed);
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(formData.get("email")))) return NextResponse.json({ok:false},{status:400});
     const qualificationAnswers = {profile:"",income:"",assets:"",concern:"",team:""};
     for (const key of Object.keys(qualificationAnswers) as (keyof typeof qualificationAnswers)[]) {
       const value = body.qualification?.[key];
       if (typeof value !== "string" || !value.trim() || value.length > 120) return NextResponse.json({ok:false},{status:400});
+      if (!qualificationAllowed[key].includes(value.trim())) return NextResponse.json({ok:false},{status:400});
       qualificationAnswers[key] = value.trim();
     }
   function calculateQualificationRating() {
