@@ -428,8 +428,11 @@ export default function AssessmentDetailPage() {
     setEmailEventsMessage("");
 
     try {
+      const { data: auth } = await supabase.auth.getSession();
+      if (!auth.session) throw new Error("Administrator session required");
       const response = await fetch(`/api/prospect-email-events/${id}`, {
         cache: "no-store",
+        headers: { Authorization: `Bearer ${auth.session.access_token}` },
       });
 
       const result = (await response.json()) as {
