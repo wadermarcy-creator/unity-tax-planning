@@ -1,4 +1,5 @@
 "use client";
+import { supabase } from "@/lib/supabase";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -195,12 +196,15 @@ export default function CampaignFactoryPage() {
     setIsGenerating(true);
 
     try {
+      const { data: auth } = await supabase.auth.getSession();
+      if (!auth.session) throw new Error("Administrator session required");
       const response = await fetch(
         "/api/mission-control/generate-campaign-factory",
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${auth.session.access_token}`,
           },
           body: JSON.stringify({ category, location, count }),
         },
