@@ -291,7 +291,7 @@ function createSupabaseAdminClient() {
 
 function isAuthorized(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) return true;
+  if (!cronSecret) return false;
 
   const authorization = request.headers.get("authorization") || "";
   return authorization === `Bearer ${cronSecret}`;
