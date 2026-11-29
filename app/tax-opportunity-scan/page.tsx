@@ -606,6 +606,7 @@ export default function TaxOpportunityScanPage() {
               onSubmit={handleSubmit}
               className="scroll-mt-8 rounded-[2rem] bg-white p-6 text-slate-950 shadow-2xl shadow-black/30 sm:p-8 lg:p-10"
             >
+              <div hidden aria-hidden="true"><label>Leave this field empty<input name="website_url" tabIndex={-1} autoComplete="off" /></label></div>
               <div className="mb-10">
                 <button
                   type="button"
