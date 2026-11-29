@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { LogOut, Sparkles } from "lucide-react";
 
 type HeaderProps = {
   title?: string;
@@ -30,6 +31,27 @@ export default function Header({
 }: HeaderProps) {
   const [todayLabel, setTodayLabel] = useState("");
   const [greeting, setGreeting] = useState("Welcome");
+
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setSignOutError("");
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) {
+        setSignOutError("Sign-out could not be fully confirmed. Please reload and sign in again before retrying.");
+        return;
+      }
+      window.location.replace("/mission-control/login");
+    } catch {
+      setSignOutError("Sign-out could not be confirmed. Please try again.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   useEffect(() => {
     setTodayLabel(getTodayLabel());
@@ -75,6 +97,13 @@ export default function Header({
               <p className="text-sm font-black text-white">Wade</p>
               <p className="text-xs font-bold text-slate-500">Founder</p>
             </div>
+          </div>
+          <div className="flex flex-col gap-2">
+            <button type="button" onClick={handleSignOut} disabled={signingOut} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#d6bc87]/40 px-4 py-3 text-sm font-semibold text-[#d6bc87] hover:bg-white/10 disabled:opacity-50">
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              {signingOut ? "Signing out..." : "Sign out"}
+            </button>
+            {signOutError && <p role="alert" className="max-w-xs text-sm text-red-200">{signOutError}</p>}
           </div>
         </div>
       </div>
