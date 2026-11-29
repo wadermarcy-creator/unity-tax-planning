@@ -1,4 +1,5 @@
 "use client";
+import { incomeFloor, forecastFee, forecastStage, stageWeight } from "@/lib/revenue-forecast";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -99,22 +100,7 @@ function getLeadOccupation(lead: LeadRecord) {
   );
 }
 
-function getLeadIncome(lead: LeadRecord) {
-  const possibleValues = [
-    lead.income,
-    lead.annual_income,
-    lead.household_income,
-    lead.estimated_income,
-  ];
-
-  for (const value of possibleValues) {
-    const match = String(value || "").match(/([0-9,.]+)\s*([kKmM])?/);
-    const parsed = match ? Number(match[1].replace(/,/g,"")) * (match[2]?.toLowerCase() === "m" ? 1000000 : match[2]?.toLowerCase() === "k" ? 1000 : 1) : 0;
-    if (Number.isFinite(parsed) && parsed > 0) return parsed;
-  }
-
-  return 0;
-}
+function getLeadIncome(lead: LeadRecord) { return incomeFloor(lead.household_income || lead.income || lead.annual_income); }
 
 function calculateLeadScore(lead: LeadRecord) {
   let score = 35;
@@ -137,33 +123,13 @@ function calculateLeadScore(lead: LeadRecord) {
 }
 
 // Illustrative first-year contract value, not booked or collected revenue.
-function getProjectedRevenue(score: number, income: number) {
-  if (score >= 130 && income >= 500000) return 999 * 12; // Custom setup fee excluded
-  if (score >= 100) return 1500 + 499 * 12;
-  return 500 + 199 * 12;
-}
+function getProjectedRevenue(score: number, income: number) { return forecastFee(score,income); }
 
 function getStoredStage(lead: LeadRecord) {
   return lead.status || lead.pipeline_stage || lead.stage || lead.lead_status || "";
 }
 
-function assignStage(lead: LeadRecord, score: number) {
-  const storedStage = String(getStoredStage(lead)).toLowerCase();
-
-  if (storedStage === "closed" || storedStage === "lost") return "Closed";
-  if (storedStage === "contacted") return "Contacted";
-  if (storedStage === "discovery") return "Discovery";
-  if (storedStage === "reviewing") return "Qualified";
-  if (storedStage.includes("completed") || storedStage.includes("archived")) return "Completed / Archived";
-  if (storedStage.includes("hazel")) return "Sent to Hazel";
-  if (storedStage.includes("won") || storedStage.includes("client")) return "Won";
-  if (storedStage.includes("proposal")) return "Proposal Sent";
-  if (storedStage.includes("meeting") || storedStage.includes("scheduled")) return "Meeting Scheduled";
-  if (storedStage.includes("qualified")) return "Qualified";
-  if (storedStage.includes("new")) return "New Assessment";
-  if (score >= 80) return "Qualified";
-  return "New Assessment";
-}
+function assignStage(lead: LeadRecord, score: number) { return forecastStage(lead); }
 
 function getRecommendation(stage: string, score: number) {
   if (stage === "New Assessment") {
@@ -410,7 +376,7 @@ export default function MissionControlMorningBriefPage() {
     [activeOpportunities],
   );
 
-  const expectedRevenue = Math.round(activeOpportunities.reduce((sum, opportunity) => sum + opportunity.projectedRevenue * (({ "Won": 1, "Sent to Hazel": 1, "Proposal Sent": 0.65, "Meeting Scheduled": 0.45, "Qualified": 0.3 } as Record<string, number>)[opportunity.stage] ?? 0.15), 0));
+  const expectedRevenue = Math.round(activeOpportunities.reduce((sum, opportunity) => sum + opportunity.projectedRevenue * stageWeight(opportunity.stage), 0));
   const archivedCount = opportunities.length - activeOpportunities.length;
   const priorityScore = topFocus?.score || 0;
   const nextAction = topFocus
