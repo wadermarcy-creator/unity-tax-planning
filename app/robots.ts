@@ -10,6 +10,8 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: [
           "/admin/",
+          "/mission-control/",
+          "/api/",
           "/thank-you",
         ],
       },
