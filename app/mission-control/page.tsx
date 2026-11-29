@@ -23,6 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import Header from "@/components/mission-control/Header";
+import ContractedRevenue from "@/components/mission-control/ContractedRevenue";
 import {
   UnityAIInsight,
   UnityBadge,
@@ -460,7 +461,7 @@ export default function MissionControlMorningBriefPage() {
             </div>
           </UnityCard>
         </div>
-        <UnityCard><UnityCardHeader eyebrow="Revenue" title="Membership pricing" description="Actual MRR and ARR are not yet connected to signed contracts or billing."/><div className="mt-4 grid gap-4 sm:grid-cols-3">{[["Essential","$199/mo","$500 setup"],["Advanced","$499/mo","$1,500 setup"],["Private","$999/mo","Custom setup"]].map(([name,price,setup])=><div key={name} className="rounded-lg border border-white/10 p-4"><p className="text-[#d6bc87]">{name}</p><p className="text-xl font-semibold text-white">{price}</p><p className="text-sm text-slate-300">{setup}</p></div>)}</div><div className="mt-4"><UnityButton href="/mission-control/revenue" variant="secondary">Revenue intelligence</UnityButton></div></UnityCard>
+        <ContractedRevenue/><UnityCard><UnityCardHeader eyebrow="Revenue" title="Membership pricing" description="Standard pricing for new engagements."/><div className="mt-4 grid gap-4 sm:grid-cols-3">{[["Essential","$199/mo","$500 setup"],["Advanced","$499/mo","$1,500 setup"],["Private","$999/mo","Custom setup"]].map(([name,price,setup])=><div key={name} className="rounded-lg border border-white/10 p-4"><p className="text-[#d6bc87]">{name}</p><p className="text-xl font-semibold text-white">{price}</p><p className="text-sm text-slate-300">{setup}</p></div>)}</div><div className="mt-4"><UnityButton href="/mission-control/revenue" variant="secondary">Revenue intelligence</UnityButton></div></UnityCard>
       </main>
     </div>
   );
