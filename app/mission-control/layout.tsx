@@ -24,10 +24,11 @@ export default function MissionControlLayout({
         return;
       }
 
-      const { data } = await supabase.auth.getSession();
+      setIsCheckingAuth(true);
+      const { data, error } = await supabase.auth.getUser();
 
-      if (!data.session) {
-        router.push("/mission-control/login");
+      if (error || data.user?.id !== "0781a63f-69ff-435b-9b82-3df205cd4662") {
+        router.replace("/mission-control/login");
         return;
       }
 
