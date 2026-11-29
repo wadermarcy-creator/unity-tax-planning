@@ -108,7 +108,8 @@ function getLeadIncome(lead: LeadRecord) {
   ];
 
   for (const value of possibleValues) {
-    const parsed = Number(String(value || "").replace(/[^0-9.-]/g, ""));
+    const match = String(value || "").match(/([0-9,.]+)\s*([kKmM])?/);
+    const parsed = match ? Number(match[1].replace(/,/g,"")) * (match[2]?.toLowerCase() === "m" ? 1000000 : match[2]?.toLowerCase() === "k" ? 1000 : 1) : 0;
     if (Number.isFinite(parsed) && parsed > 0) return parsed;
   }
 
@@ -137,18 +138,22 @@ function calculateLeadScore(lead: LeadRecord) {
 
 // Illustrative first-year contract value, not booked or collected revenue.
 function getProjectedRevenue(score: number, income: number) {
-  if (score >= 90 && income >= 500000) return 999 * 12; // Custom setup fee excluded
-  if (score >= 80) return 1500 + 499 * 12;
+  if (score >= 130 && income >= 500000) return 999 * 12; // Custom setup fee excluded
+  if (score >= 100) return 1500 + 499 * 12;
   return 500 + 199 * 12;
 }
 
 function getStoredStage(lead: LeadRecord) {
-  return lead.pipeline_stage || lead.stage || lead.status || lead.lead_status || "";
+  return lead.status || lead.pipeline_stage || lead.stage || lead.lead_status || "";
 }
 
 function assignStage(lead: LeadRecord, score: number) {
   const storedStage = String(getStoredStage(lead)).toLowerCase();
 
+  if (storedStage === "closed" || storedStage === "lost") return "Closed";
+  if (storedStage === "contacted") return "Contacted";
+  if (storedStage === "discovery") return "Discovery";
+  if (storedStage === "reviewing") return "Qualified";
   if (storedStage.includes("completed") || storedStage.includes("archived")) return "Completed / Archived";
   if (storedStage.includes("hazel")) return "Sent to Hazel";
   if (storedStage.includes("won") || storedStage.includes("client")) return "Won";
@@ -167,6 +172,8 @@ function getRecommendation(stage: string, score: number) {
       : "Review and decide whether this prospect is a fit.";
   }
 
+  if (stage === "Contacted") return "Review prior outreach and follow-up timing.";
+  if (stage === "Discovery") return "Confirm objectives and prepare scope.";
   if (stage === "Qualified") return "Schedule the strategy conversation and prepare outreach.";
   if (stage === "Meeting Scheduled") return "Generate the AI meeting brief before the call.";
   if (stage === "Proposal Sent") return "Follow up with a clear next step and address likely objections.";
@@ -176,7 +183,7 @@ function getRecommendation(stage: string, score: number) {
 }
 
 function mapLeadToBriefOpportunity(lead: LeadRecord): BriefOpportunity {
-  const score = calculateLeadScore(lead);
+  const score = Number(lead.lead_score ?? 0);
   const income = getLeadIncome(lead);
   const stage = assignStage(lead, score);
 
@@ -224,7 +231,7 @@ function createBriefText(opportunity: BriefOpportunity) {
     `Prospect: ${opportunity.name}`,
     `Occupation: ${opportunity.occupation}`,
     `Stage: ${opportunity.stage}`,
-    `Priority Score: ${opportunity.score}/100`,
+    `Priority Score: ${opportunity.score}`,
     `Estimated First-Year Contract Value: ${formatCurrency(opportunity.projectedRevenue)}`,
     `Recommended Action: ${opportunity.recommendation}`,
   ].join("\n");
@@ -286,7 +293,7 @@ function FocusCard({
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h3 className="text-2xl font-black text-white">{opportunity.name}</h3>
-            <UnityBadge tone={getScoreTone(opportunity.score)}>{opportunity.score}/100</UnityBadge>
+            <UnityBadge tone={getScoreTone(opportunity.score)}>{opportunity.score}</UnityBadge>
             <UnityBadge tone={getStageTone(opportunity.stage)}>{opportunity.stage}</UnityBadge>
           </div>
 
@@ -372,7 +379,7 @@ export default function MissionControlMorningBriefPage() {
   }, []);
 
   const activeOpportunities = useMemo(
-    () => opportunities.filter((opportunity) => opportunity.stage !== "Completed / Archived"),
+    () => opportunities.filter((opportunity) => !["Completed / Archived","Closed","Won","Sent to Hazel"].includes(opportunity.stage)),
     [opportunities],
   );
 
@@ -439,7 +446,7 @@ export default function MissionControlMorningBriefPage() {
       "Unity Tax Mission Control Morning Brief",
       `Active Opportunities: ${activeOpportunities.length}`,
       `Priority Leads: ${priorityOpportunities.length}`,
-      `Priority Score: ${priorityScore}/100`,
+      `Priority Score: ${priorityScore}`,
       `Estimated First-Year Contract Value: ${formatCurrency(pipelineRevenue)}`,
       `Expected Close Estimate: ${formatCurrency(expectedRevenue)}`,
       `Recommended Action: ${nextAction}`,
@@ -458,316 +465,37 @@ export default function MissionControlMorningBriefPage() {
 
   return (
     <div className="min-h-screen">
-      <Header title="Mission Control" subtitle="Your daily operating brief for proactive tax planning." />
-
-      <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-        <UnityPageHero
-          eyebrow="Morning Brief"
-          title="Good morning, Wade."
-          description="Mission Control has reviewed your opportunity pipeline and surfaced the highest-value actions to focus on today."
-          action={
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <UnityButton variant="secondary" onClick={handleCopyExecutiveSummary}>
-                <Clipboard className="h-4 w-4" />
-                Copy Brief
-              </UnityButton>
-
-              <UnityButton variant="secondary" onClick={handleExportActive}>
-                <Download className="h-4 w-4" />
-                Export CSV
-              </UnityButton>
-
-              <UnityButton variant="secondary" onClick={loadBrief}>
-                <RefreshCw className="h-4 w-4" />
-                Refresh Brief
-              </UnityButton>
+      <Header title="Command Center" subtitle="Your daily priorities and open opportunities." />
+      <main className="space-y-6 px-4 py-6 sm:px-6 lg:px-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-300">{isLoading ? "Loading assessments…" : "Based on the latest 100 assessments. Closed, archived and converted leads excluded."}</p>
+          <div className="flex flex-wrap gap-2"><UnityButton variant="secondary" onClick={loadBrief}>Refresh</UnityButton><UnityButton variant="secondary" onClick={handleCopyExecutiveSummary}>Copy brief</UnityButton><UnityButton variant="secondary" onClick={handleExportActive}>Export CSV</UnityButton></div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <UnityMetricCard label="New assessments" value={isLoading ? "—" : String(activeOpportunities.filter(o=>o.stage==="New Assessment").length)} detail="Awaiting review" tone="blue" icon={<ClipboardList className="h-5 w-5"/>}/>
+          <UnityMetricCard label="Open opportunities" value={isLoading ? "—" : String(activeOpportunities.length)} detail="Active prospect pipeline" tone="blue" icon={<Users className="h-5 w-5"/>}/>
+          <UnityMetricCard label="Potential first-year fees" value={isLoading ? "—" : formatCurrency(pipelineRevenue)} detail="Illustrative membership estimates" tone="emerald" icon={<CircleDollarSign className="h-5 w-5"/>}/>
+          <UnityMetricCard label="Weighted pipeline" value={isLoading ? "—" : formatCurrency(expectedRevenue)} detail="Assumed stage probabilities, not booked revenue" tone="yellow" icon={<TrendingUp className="h-5 w-5"/>}/>
+        </div>
+        <div className="grid gap-5 xl:grid-cols-[2fr_1fr]">
+          <UnityCard>
+            <UnityCardHeader eyebrow="Daily priorities" title="Prospects to review" description="Ranked by stored assessment score." action={<UnityButton href="/mission-control/assessments" variant="secondary">All assessments</UnityButton>}/>
+            <div className="mt-4 divide-y divide-white/10">
+              {isLoading ? <p className="py-4 text-slate-300">Loading…</p> : activeOpportunities.length===0 ? <UnityEmptyState title="No open opportunities" description="New assessments will appear here."/> : activeOpportunities.slice(0,5).map(o=><div key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-semibold text-white">{o.name} <span className="ml-2 text-[#d6bc87]">{o.score}</span></p><p className="mt-1 text-sm text-slate-300">{o.stage} · {o.recommendation}</p></div><UnityButton href={"/mission-control/assessments/"+encodeURIComponent(o.id)} variant="secondary">Review <ArrowRight className="h-4 w-4"/></UnityButton></div>)}
             </div>
-          }
-        />
-
-        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          <UnityMetricCard
-            label="Active Opportunities"
-            value={String(activeOpportunities.length)}
-            detail={`${archivedCount} archived`}
-            tone="blue"
-            icon={<ClipboardList className="h-6 w-6" />}
-          />
-
-          <UnityMetricCard
-            label="Priority Score"
-            value={`${priorityScore}/100`}
-            detail={topFocus ? `${topFocus.name} is today's focus` : "No active focus yet"}
-            tone={getScoreTone(priorityScore)}
-            icon={<Star className="h-6 w-6" />}
-          />
-
-          <UnityMetricCard
-            label="Estimated First-Year Contract Value"
-            value={formatCurrency(pipelineRevenue)}
-            detail="Revenue currently in motion"
-            tone="emerald"
-            icon={<CircleDollarSign className="h-6 w-6" />}
-          />
-
-          <UnityMetricCard
-            label="Expected Close"
-            value={formatCurrency(expectedRevenue)}
-            detail="Model estimate"
-            tone="yellow"
-            icon={<TrendingUp className="h-6 w-6" />}
-          />
+          </UnityCard>
+          <UnityCard>
+            <UnityCardHeader eyebrow="Workflow" title="Pipeline attention"/>
+            <div className="mt-4 space-y-4 text-slate-200">
+              <p>Proposals outstanding: <strong>{proposalOpportunities.length}</strong></p>
+              <p>Meetings scheduled: <strong>{meetingOpportunities.length}</strong></p>
+              <p>Qualified for review: <strong>{qualifiedOpportunities.length}</strong></p>
+              <UnityButton href="/mission-control/pipeline">Open pipeline</UnityButton>
+            </div>
+          </UnityCard>
         </div>
-
-        <div className="mt-8 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-          <div className="space-y-6">
-            <UnityCard>
-              <UnityCardHeader
-                eyebrow="AI Executive Recommendation"
-                title="Start with the highest-value action"
-                description="This is the one move most likely to create revenue momentum today."
-                action={
-                  <UnityBadge tone="emerald">
-                    <Flame className="mr-1 h-3 w-3" />
-                    Launch Focus
-                  </UnityBadge>
-                }
-              />
-
-              <div className="mt-6">
-                <UnityAIInsight title="Mission Control Recommendation">
-                  {topFocus ? (
-                    <>
-                      Start with <strong>{topFocus.name}</strong>. This opportunity has a priority score of{" "}
-                      <strong>{topFocus.score}/100</strong> and a projected annual value of{" "}
-                      <strong>{formatCurrency(topFocus.projectedRevenue)}</strong>. The next best action is:{" "}
-                      <strong>{topFocus.recommendation}</strong>
-                    </>
-                  ) : (
-                    <>
-                      Your active pipeline is clear. Focus on assessment volume, campaign publishing, and follow-up systems
-                      to create new opportunities.
-                    </>
-                  )}
-                </UnityAIInsight>
-              </div>
-            </UnityCard>
-
-            <UnityCard>
-              <UnityCardHeader
-                eyebrow="Today's Focus"
-                title="Highest-priority opportunity"
-                description="Start here first. This is the most valuable active opportunity based on lead score and projected annual revenue."
-                action={<UnityBadge tone={getScoreTone(priorityScore)}>Priority {priorityScore}/100</UnityBadge>}
-              />
-
-              <div className="mt-6">
-                {isLoading ? (
-                  <p className="rounded-2xl border border-white/10 bg-[#1b334d] p-5 text-sm text-slate-400">
-                    Building morning brief...
-                  </p>
-                ) : topFocus ? (
-                  <FocusCard opportunity={topFocus} onCopyBrief={handleCopyBrief} />
-                ) : (
-                  <UnityEmptyState
-                    title="No active opportunities"
-                    description="Your active pipeline is clear. New assessments will appear here automatically."
-                  />
-                )}
-              </div>
-            </UnityCard>
-
-            <UnityCard>
-              <UnityCardHeader
-                eyebrow="Priority Opportunities"
-                title="Top prospects to review"
-                description="These are the prospects most likely to deserve advisor attention today."
-                action={<UnityBadge tone="blue">{priorityOpportunities.length} Priority</UnityBadge>}
-              />
-
-              <div className="mt-6 space-y-4">
-                {priorityOpportunities.length === 0 ? (
-                  <UnityEmptyState
-                    title="No priority leads yet"
-                    description="Priority opportunities appear when a lead scores 80 or higher."
-                  />
-                ) : (
-                  priorityOpportunities.map((opportunity) => (
-                    <div key={opportunity.id} className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
-                      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-3">
-                            <p className="font-black text-white">{opportunity.name}</p>
-                            <UnityBadge tone={getScoreTone(opportunity.score)}>{opportunity.score}/100</UnityBadge>
-                            <UnityBadge tone={getStageTone(opportunity.stage)}>{opportunity.stage}</UnityBadge>
-                          </div>
-
-                          <p className="mt-2 text-sm text-slate-400">{opportunity.recommendation}</p>
-                        </div>
-
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                          <UnityButton onClick={() => handleCopyBrief(opportunity)} variant="secondary">
-                            <Clipboard className="h-4 w-4" />
-                            Copy
-                          </UnityButton>
-
-                          <UnityButton href="/mission-control/client-copilot" variant="secondary">
-                            Open Copilot
-                          </UnityButton>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </UnityCard>
-          </div>
-
-          <div className="space-y-6">
-            <UnityCard>
-              <UnityCardHeader
-                eyebrow="Operating Snapshot"
-                title="Stage pressure"
-                description="Quickly see where work is building up."
-              />
-
-              <div className="mt-6 grid gap-4">
-                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-black uppercase tracking-[0.16em] text-[#d6bc87]">
-                        Qualified
-                      </p>
-                      <p className="mt-2 text-sm text-slate-400">Ready for advisor review.</p>
-                    </div>
-                    <p className="text-3xl font-black text-white">{qualifiedOpportunities.length}</p>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-black uppercase tracking-[0.16em] text-violet-300">
-                        Meetings Scheduled
-                      </p>
-                      <p className="mt-2 text-sm text-slate-400">Prep these before the call.</p>
-                    </div>
-                    <p className="text-3xl font-black text-white">{meetingOpportunities.length}</p>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-black uppercase tracking-[0.16em] text-yellow-300">
-                        Proposals Sent
-                      </p>
-                      <p className="mt-2 text-sm text-slate-400">Follow-up risk lives here.</p>
-                    </div>
-                    <p className="text-3xl font-black text-white">{proposalOpportunities.length}</p>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-[#1b334d] p-5">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-black uppercase tracking-[0.16em] text-emerald-300">
-                        Active Forecast
-                      </p>
-                      <p className="mt-2 text-sm text-slate-400">Revenue currently in motion.</p>
-                    </div>
-                    <p className="text-3xl font-black text-white">{formatCurrency(pipelineRevenue)}</p>
-                  </div>
-                </div>
-              </div>
-            </UnityCard>
-
-            <UnityCard>
-              <UnityCardHeader
-                eyebrow="One-Click Actions"
-                title="Move faster"
-                description="Jump into the highest-value launch workflows without dead-end routes."
-              />
-
-              <div className="mt-6 grid gap-3">
-                <UnityButton href="/mission-control/pipeline">
-                  <BriefcaseBusiness className="h-4 w-4" />
-                  Open Pipeline
-                </UnityButton>
-
-                <UnityButton href="/mission-control/assessments" variant="secondary">
-                  <Users className="h-4 w-4" />
-                  Review Assessments
-                </UnityButton>
-
-                <UnityButton href="/mission-control/client-copilot" variant="secondary">
-                  <Target className="h-4 w-4" />
-                  Open Client Copilot
-                </UnityButton>
-
-                <UnityButton href="/mission-control/reports" variant="secondary">
-                  <BarChart3 className="h-4 w-4" />
-                  Open Reports
-                </UnityButton>
-
-                <UnityButton href="/mission-control/marketing/campaign-factory" variant="ai">
-                  <Sparkles className="h-4 w-4" />
-                  Open Campaign Factory
-                </UnityButton>
-              </div>
-            </UnityCard>
-
-            <UnityCard>
-              <UnityCardHeader
-                eyebrow="Launch Readiness"
-                title="Daily checklist"
-                description="Keep the operating system tight before sending paid traffic."
-              />
-
-              <div className="mt-6 space-y-3">
-                {[
-                  "Review top opportunity",
-                  "Confirm scheduled meetings have briefs",
-                  "Follow up on proposal-stage leads",
-                  "Publish or test one campaign asset",
-                  "Export reports before end of day",
-                ].map((item) => (
-                  <div key={item} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#1b334d] p-4">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-300" />
-                    <p className="text-sm font-bold text-slate-300">{item}</p>
-                  </div>
-                ))}
-              </div>
-            </UnityCard>
-
-            <UnityCard>
-              <UnityCardHeader
-                eyebrow="Contact Queue"
-                title="Fast outreach"
-                description="Use safe launch actions for the top opportunity."
-              />
-
-              <div className="mt-6 grid gap-3">
-                <UnityButton
-                  href={topFocus?.email ? getMailToLink(topFocus) : "/mission-control/client-copilot"}
-                  variant="secondary"
-                >
-                  <Mail className="h-4 w-4" />
-                  Email Top Prospect
-                </UnityButton>
-
-                <UnityButton
-                  href={topFocus?.phone ? `tel:${topFocus.phone}` : "/mission-control/client-copilot"}
-                  variant="secondary"
-                >
-                  <Phone className="h-4 w-4" />
-                  Call Top Prospect
-                </UnityButton>
-              </div>
-            </UnityCard>
-          </div>
-        </div>
-      </div>
+        <UnityCard><UnityCardHeader eyebrow="Revenue" title="Membership pricing" description="Actual MRR and ARR are not yet connected to signed contracts or billing."/><div className="mt-4 grid gap-4 sm:grid-cols-3">{[["Essential","$199/mo","$500 setup"],["Advanced","$499/mo","$1,500 setup"],["Private","$999/mo","Custom setup"]].map(([name,price,setup])=><div key={name} className="rounded-lg border border-white/10 p-4"><p className="text-[#d6bc87]">{name}</p><p className="text-xl font-semibold text-white">{price}</p><p className="text-sm text-slate-300">{setup}</p></div>)}</div><div className="mt-4"><UnityButton href="/mission-control/revenue" variant="secondary">Revenue intelligence</UnityButton></div></UnityCard>
+      </main>
     </div>
   );
 }
