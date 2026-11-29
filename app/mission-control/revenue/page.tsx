@@ -1,4 +1,5 @@
 "use client";
+import { incomeFloor, forecastFee, forecastStage, stageWeight } from "@/lib/revenue-forecast";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -142,21 +143,7 @@ function getLeadName(lead: LeadRecord) {
   );
 }
 
-function getLeadIncome(lead: LeadRecord) {
-  const possibleValues = [
-    lead.income,
-    lead.annual_income,
-    lead.household_income,
-    lead.estimated_income,
-  ];
-
-  for (const value of possibleValues) {
-    const parsed = Number(String(value || "").replace(/[^0-9.-]/g, ""));
-    if (Number.isFinite(parsed) && parsed > 0) return parsed;
-  }
-
-  return 0;
-}
+function getLeadIncome(lead: LeadRecord) { return incomeFloor(lead.household_income || lead.income || lead.annual_income); }
 
 function calculateLeadScore(lead: LeadRecord) {
   let score = 35;
@@ -189,11 +176,7 @@ function calculateLeadScore(lead: LeadRecord) {
 }
 
 // Illustrative first-year contract value, not booked or collected revenue.
-function getProjectedRevenue(score: number, income: number) {
-  if (score >= 90 && income >= 500000) return 999 * 12; // Custom setup fee excluded
-  if (score >= 80) return 1500 + 499 * 12;
-  return 500 + 199 * 12;
-}
+function getProjectedRevenue(score: number, income: number) { return forecastFee(score,income); }
 
 function getStoredStage(lead: LeadRecord) {
   return (
@@ -205,25 +188,7 @@ function getStoredStage(lead: LeadRecord) {
   );
 }
 
-function assignStage(lead: LeadRecord, score: number) {
-  const storedStage = String(getStoredStage(lead)).toLowerCase();
-
-  if (storedStage.includes("completed") || storedStage.includes("archived")) {
-    return "Completed / Archived";
-  }
-  if (storedStage.includes("hazel")) return "Sent to Hazel";
-  if (storedStage.includes("won") || storedStage.includes("client")) return "Won";
-  if (storedStage.includes("proposal")) return "Proposal Sent";
-  if (storedStage.includes("meeting") || storedStage.includes("scheduled")) {
-    return "Meeting Scheduled";
-  }
-  if (storedStage.includes("qualified")) return "Qualified";
-  if (storedStage.includes("new")) return "New Assessment";
-
-  if (score >= 80) return "Qualified";
-
-  return "New Assessment";
-}
+function assignStage(lead: LeadRecord, score: number) { return forecastStage(lead); }
 
 function cleanAttributionValue(value: unknown, fallback: string) {
   const stringValue = String(value || "").trim();
@@ -231,7 +196,7 @@ function cleanAttributionValue(value: unknown, fallback: string) {
 }
 
 function mapLead(lead: LeadRecord): RevenueLead {
-  const score = calculateLeadScore(lead);
+  const score = Number(lead.lead_score ?? 0);
   const income = getLeadIncome(lead);
 
   return {
@@ -258,14 +223,7 @@ function isWon(lead: RevenueLead) {
   return lead.stage === "Won" || lead.stage === "Sent to Hazel";
 }
 
-function expectedMultiplier(stage: string) {
-  if (stage === "Won") return 1;
-  if (stage === "Sent to Hazel") return 1;
-  if (stage === "Proposal Sent") return 0.65;
-  if (stage === "Meeting Scheduled") return 0.45;
-  if (stage === "Qualified") return 0.3;
-  return 0.15;
-}
+function expectedMultiplier(stage: string) { return stageWeight(stage); }
 
 function groupBy(leads: RevenueLead[], getKey: (lead: RevenueLead) => string) {
   const map = new Map<string, RevenueLead[]>();
@@ -296,7 +254,7 @@ function groupBy(leads: RevenueLead[], getKey: (lead: RevenueLead) => string) {
       return {
         key,
         leads: groupedLeads.length,
-        qualified: groupedLeads.filter((lead) => lead.score >= 80).length,
+        qualified: groupedLeads.filter((lead) => lead.score >= 100).length,
         won: groupedLeads.filter(isWon).length,
         projectedRevenue,
         expectedRevenue,
@@ -622,7 +580,7 @@ function MetricTable({
                   <div className="min-w-0">
                     <p className="truncate font-black text-white">{row.key}</p>
                     <p className="mt-1 text-xs text-slate-500">
-                      Avg score {Math.round(row.averageScore)}/100
+                      Avg score {Math.round(row.averageScore)}
                     </p>
                   </div>
                   <p className="font-bold text-slate-300">{row.leads}</p>
@@ -641,7 +599,7 @@ function MetricTable({
                     <div className="min-w-0">
                       <p className="truncate font-black text-white">{row.key}</p>
                       <p className="mt-1 text-xs font-bold text-slate-500">
-                        Avg score {Math.round(row.averageScore)}/100
+                        Avg score {Math.round(row.averageScore)}
                       </p>
                     </div>
 
@@ -708,7 +666,7 @@ export default function RevenueIntelligencePage() {
       .from("tax_leads")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(250);
+      .limit(100);
 
     if (error) {
       console.error(error);
@@ -731,7 +689,7 @@ export default function RevenueIntelligencePage() {
   }, []);
 
   const activeLeads = useMemo(
-    () => leads.filter((lead) => lead.stage !== "Completed / Archived"),
+    () => leads.filter((lead) => stageWeight(lead.stage)>0),
     [leads],
   );
 
@@ -749,7 +707,7 @@ export default function RevenueIntelligencePage() {
     .filter(isWon)
     .reduce((sum, lead) => sum + lead.projectedRevenue, 0);
 
-  const qualifiedLeads = activeLeads.filter((lead) => lead.score >= 80).length;
+  const qualifiedLeads = activeLeads.filter((lead) => lead.score >= 100).length;
   const averagePriorityScore =
     activeLeads.length > 0
       ? Math.round(
@@ -804,20 +762,14 @@ export default function RevenueIntelligencePage() {
   const qualifiedLeadPercent = getPercent(qualifiedLeads, activeLeads.length);
   const stageDonutSegments = buildDonutSegments(stageRows, "expectedRevenue");
 
-  const executiveRecommendation = topCampaign
-    ? `Double down on ${topCampaign.key}. It is currently producing ${topCampaign.leads} lead${
-        topCampaign.leads === 1 ? "" : "s"
-      } and ${formatCurrency(
-        topCampaign.expectedRevenue,
-      )} in stage-weighted expected annual revenue. Next move: review the highest-priority lead, confirm attribution, and create one follow-up campaign around the same audience.`
-    : "Revenue intelligence is waiting on assessment and attribution data. Once traffic starts flowing, this page will show the highest-value campaigns, sources, landing pages, and keywords.";
+  const executiveRecommendation = "Review attributed pipeline value alongside actual advertising costs and signed engagements before changing budgets. Forecasts are not collected revenue.";
 
   const leadExportRows = activeLeads.map((lead) => ({
     name: lead.name,
     stage: lead.stage,
     score: lead.score,
-    projected_annual_revenue: lead.projectedRevenue,
-    expected_annual_revenue: Math.round(
+    estimated_first_year_fees: lead.projectedRevenue,
+    weighted_first_year_fees: Math.round(
       lead.projectedRevenue * expectedMultiplier(lead.stage),
     ),
     source: lead.utmSource,
@@ -837,15 +789,15 @@ export default function RevenueIntelligencePage() {
       qualified: row.qualified,
       won: row.won,
       average_score: Math.round(row.averageScore),
-      expected_annual_revenue: Math.round(row.expectedRevenue),
-      projected_annual_revenue: Math.round(row.projectedRevenue),
+      weighted_first_year_fees: Math.round(row.expectedRevenue),
+      estimated_first_year_fees: Math.round(row.projectedRevenue),
     }));
   }
 
   async function copyExecutiveBrief() {
     const brief = [
       "Unity Tax Revenue Intelligence Brief",
-      `Priority Score: ${priorityScore}/100`,
+      `Priority Score: ${priorityScore}`,
       `Estimated First-Year Contract Value: ${formatCurrency(projectedRevenue)}`,
       `Expected Revenue: ${formatCurrency(expectedRevenue)}`,
       `Qualified Leads: ${qualifiedLeads}`,
@@ -972,16 +924,16 @@ export default function RevenueIntelligencePage() {
 
           <UnityMetricCard
             label="Priority Score"
-            value={`${priorityScore}/100`}
+            value={`${priorityScore}`}
             detail="Lead quality plus stage progress"
             tone="yellow"
             icon={<Target className="h-6 w-6" />}
           />
 
           <UnityMetricCard
-            label="Won / Hazel Revenue"
-            value={formatCurrency(wonRevenue)}
-            detail="Converted or handed off"
+            label="Actual MRR"
+            value="Not connected"
+            detail="Requires signed contracts or billing records"
             tone="violet"
             icon={<Trophy className="h-6 w-6" />}
           />
@@ -991,7 +943,7 @@ export default function RevenueIntelligencePage() {
           <UnityCard>
             <UnityCardHeader
               eyebrow="Visual Revenue Dashboard"
-              title="Progress toward the $1M annual revenue target"
+              title="Illustrative pipeline against $1M target"
               description="Use these rings as the quick executive read before deciding which campaign, source, or lead deserves attention."
             />
 
@@ -1005,7 +957,7 @@ export default function RevenueIntelligencePage() {
                 )} launch target.`}
                 footer={`${formatCurrency(
                   Math.max(ANNUAL_REVENUE_GOAL - projectedRevenue, 0),
-                )} remaining to goal`}
+                )} difference from illustrative target`}
               />
 
               <ProgressRing
@@ -1021,7 +973,7 @@ export default function RevenueIntelligencePage() {
                 value={`${qualifiedLeads}/${activeLeads.length}`}
                 percent={qualifiedLeadPercent}
                 description="Share of active assessments scoring high enough to justify fast follow-up."
-                footer={`${averagePriorityScore}/100 average priority score`}
+                footer={`${averagePriorityScore} average priority score`}
               />
             </div>
           </UnityCard>
@@ -1050,9 +1002,9 @@ export default function RevenueIntelligencePage() {
               title={topLead ? topLead.name : "No priority lead yet"}
               description={
                 topLead
-                  ? `${topLead.stage} • ${topLead.score}/100 priority score • ${formatCurrency(
+                  ? `${topLead.stage} • ${topLead.score} priority score • ${formatCurrency(
                       topLead.projectedRevenue,
-                    )} projected annual revenue`
+                    )} estimated first-year fees`
                   : "New assessments will appear here once revenue data is available."
               }
             />
@@ -1210,11 +1162,11 @@ export default function RevenueIntelligencePage() {
                             </p>
                           </div>
                           <div className="rounded-full border border-yellow-500/30 bg-yellow-500/10 px-3 py-1 text-xs font-black text-yellow-200">
-                            {lead.score}/100
+                            {lead.score}
                           </div>
                         </div>
                         <p className="mt-3 text-sm font-black text-emerald-300">
-                          {formatCurrency(lead.projectedRevenue)} projected annual revenue
+                          {formatCurrency(lead.projectedRevenue)} estimated first-year fees
                         </p>
                       </div>
                     ))
