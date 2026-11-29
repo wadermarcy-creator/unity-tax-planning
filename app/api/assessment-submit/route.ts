@@ -1,4 +1,5 @@
 import "server-only";
+import {createHmac} from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 type AssessmentEmailPayload = {
@@ -527,6 +528,21 @@ export async function POST(request: Request) {
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!url || !key) return NextResponse.json({ok:false},{status:503});
     const db = createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+    // Enable only after the reviewed SQL is installed and the proxy header is verified.
+    if (process.env.ASSESSMENT_RATE_LIMIT_ENABLED === "true") {
+      const secret = process.env.ASSESSMENT_RATE_LIMIT_SECRET;
+      const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+      if (!secret || !ip) return NextResponse.json({ok:false},{status:503});
+      const hash = (value:string) => createHmac("sha256",secret).update(value).digest("hex");
+      for (const [bucket,seconds,limit] of [
+        ["ip:"+hash(ip),3600,5],
+        ["email:"+hash(String(formData.get("email")).toLowerCase()),86400,3]
+      ] as const) {
+        const result = await db.rpc("consume_assessment_limit",{p_bucket:bucket,p_seconds:seconds,p_limit:limit});
+        if(result.error || typeof result.data !== "boolean") return NextResponse.json({ok:false},{status:503});
+        if(!result.data) return NextResponse.json({ok:false,error:"Too many submissions. Please try again later."},{status:429,headers:{"Retry-After":String(seconds)}});
+      }
+    }
     const {error} = await db.from("tax_leads").insert(fullLaunchPayload);
     if (error) { console.error("Assessment insert failed",error.code); return NextResponse.json({ok:false},{status:500}); }
     const payload: AssessmentEmailPayload = {
