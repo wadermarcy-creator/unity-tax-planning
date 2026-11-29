@@ -119,7 +119,7 @@ function timingSafeEqual(a: string, b: string) {
 
 function verifyCalendlySignature(rawBody: string, signatureHeader: string | null) {
   if (!calendlySigningKey) {
-    return { ok: true, skipped: true };
+    return { ok: false, skipped: false };
   }
 
   if (!signatureHeader) {
@@ -128,7 +128,7 @@ function verifyCalendlySignature(rawBody: string, signatureHeader: string | null
 
   const { timestamp, signature } = parseCalendlySignatureHeader(signatureHeader);
 
-  if (!timestamp || !signature) {
+  if (!timestamp || !signature || !Number.isFinite(Number(timestamp)) || Math.abs(Date.now()/1000-Number(timestamp))>300) {
     return { ok: false, skipped: false };
   }
 
