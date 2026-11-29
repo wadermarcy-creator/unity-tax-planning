@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
   ClipboardCheck,
-  Download,
   FileText,
   Mail,
   ShieldCheck,
@@ -38,7 +38,7 @@ const nextSteps = [
 type Resource = {
   title: string;
   description: string;
-  href?: string;
+  href: string;
   eyebrow: string;
 };
 
@@ -46,14 +46,15 @@ const resources: Resource[] = [
   {
     title: "Tax Planning Checklist",
     description:
-      "Use the prep list below to gather tax returns, account statements, and planning documents.",
-    eyebrow: "On this page",
+      "Open a printable checklist of documents to prepare for your review.",
+    href: "/tax-planning-checklist",
+    eyebrow: "Open checklist",
   },
   {
     title: "Sample Tax Plans",
     description:
-      "Return to the main site to review sample planning scenarios and opportunity examples.",
-    href: "/",
+      "Explore sample tax planning scenarios and opportunity examples.",
+    href: "/example-plans",
     eyebrow: "View examples",
   },
   {
@@ -80,7 +81,7 @@ function ResourceCard({ resource }: { resource: Resource }) {
   const cardContent = (
     <>
       <div className="flex items-center justify-between gap-3">
-        <Download className="h-5 w-5 text-blue-300" />
+        <ArrowRight className="h-5 w-5 shrink-0 text-[#d6bc87]" />
         <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1 text-[0.65rem] font-black uppercase tracking-[0.16em] text-slate-400">
           {resource.eyebrow}
         </span>
@@ -93,21 +94,13 @@ function ResourceCard({ resource }: { resource: Resource }) {
     </>
   );
 
-  if (resource.href) {
-    return (
+  return (
       <Link
         href={resource.href}
-        className="rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-blue-500/60"
+        className="block cursor-pointer rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-[#d6bc87] hover:bg-[#203b55] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d6bc87]"
       >
         {cardContent}
       </Link>
-    );
-  }
-
-  return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-      {cardContent}
-    </div>
   );
 }
 
@@ -296,9 +289,7 @@ export default function TaxOpportunityScanThankYouPage() {
 
             <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6">
               <div className="flex items-start gap-4">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-500/30 bg-blue-500/10">
-                  <UserRound className="h-8 w-8 text-blue-300" />
-                </div>
+                <Image src="/wade-marcy-crpc.jpg" alt="Wade Marcy" width={80} height={80} className="h-20 w-20 shrink-0 rounded-2xl border border-[#d6bc87]/40 object-cover object-top" />
 
                 <div>
                   <p className="text-xl font-black text-white">Wade Marcy</p>
@@ -349,7 +340,7 @@ export default function TaxOpportunityScanThankYouPage() {
               ))}
             </div>
 
-            <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <div id="preparation-checklist" className="mt-6 scroll-mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-5">
               <div className="flex gap-3">
                 <Star className="mt-1 h-5 w-5 text-violet-300" />
                 <div>
