@@ -212,8 +212,8 @@ function mapLead(lead: LeadRecord): RevenueLead {
       lead.utm_campaign || lead.campaign || lead.campaign_name,
       "Unattributed",
     ),
-    utmTerm: cleanAttributionValue(lead.utm_term, "No keyword captured"),
-    utmContent: cleanAttributionValue(lead.utm_content, "No ad/content captured"),
+    utmTerm: cleanAttributionValue(lead.utm_term || lead.attribution_json?.utm_term, "No keyword captured"),
+    utmContent: cleanAttributionValue(lead.utm_content || lead.attribution_json?.utm_content, "No ad/content captured"),
     landingPage: cleanAttributionValue(lead.landing_page, "Unknown landing page"),
     referrer: cleanAttributionValue(lead.referrer, "No referrer"),
     createdAt: lead.created_at || lead.submitted_at || lead.inserted_at,
@@ -745,9 +745,9 @@ export default function RevenueIntelligencePage() {
     [activeLeads],
   );
 
-  const topCampaign = campaignRows[0];
-  const topSource = sourceRows[0];
-  const topLandingPage = landingPageRows[0];
+  const topCampaign = campaignRows.find(row => row.key !== "Unattributed" && !["prelaunch_test", "launch_validation"].includes(row.key));
+  const topSource = sourceRows.find(row => row.key !== "Direct / Unknown");
+  const topLandingPage = landingPageRows.find(row => row.key !== "Unknown landing page");
   const topLead = useMemo(
     () => [...activeLeads].sort((a, b) => b.score - a.score)[0],
     [activeLeads],
