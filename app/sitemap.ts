@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
+import { articles } from "./insights/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.unitytaxplanning.com";
   const lastModified = new Date();
 
   return [
+    ...articles.map(([slug]) => ({ url: `${baseUrl}/insights/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${baseUrl}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/insights`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/example-plans`, changeFrequency: "monthly", priority: 0.8 },
