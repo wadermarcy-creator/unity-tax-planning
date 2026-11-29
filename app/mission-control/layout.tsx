@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import AccountSecurity from "@/components/mission-control/AccountSecurity";
 import Sidebar from "@/components/mission-control/Sidebar";
 import { supabase } from "@/lib/supabase";
 
@@ -14,6 +15,8 @@ export default function MissionControlLayout({
   const pathname = usePathname();
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [needsMfa, setNeedsMfa] = useState(false);
+  const [revision, setRevision] = useState(0);
 
   const isLoginPage = pathname === "/mission-control/login";
 
@@ -32,11 +35,13 @@ export default function MissionControlLayout({
         return;
       }
 
+      const {data: assurance,error: assuranceError} = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      setNeedsMfa(Boolean(assuranceError || assurance?.currentLevel !== "aal2"));
       setIsCheckingAuth(false);
     }
 
     checkAuth();
-  }, [isLoginPage, router]);
+  }, [isLoginPage, router, revision]);
 
   if (isCheckingAuth) {
     return (
@@ -51,6 +56,8 @@ export default function MissionControlLayout({
   if (isLoginPage) {
     return children;
   }
+
+  if (needsMfa) return <AccountSecurity onVerified={()=>{setIsCheckingAuth(true);setRevision(v=>v+1);}} />;
 
   return (
     <main className="min-h-screen bg-[#10243b] text-white">
