@@ -1,8 +1,24 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = {"title":"Proactive Tax Planning & Tax Preparation","description":"Year-round tax strategy and annual tax preparation memberships for business owners, high-income households and retirees.","alternates":{"canonical":"/"},"openGraph":{"title":"Proactive Tax Planning & Tax Preparation","description":"Year-round tax strategy and annual tax preparation memberships for business owners, high-income households and retirees.","url":"/"}};
+import { defaultSharingImage } from "@/lib/metadata";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import DisclosureFooter from "@/components/DisclosureFooter";
+
+const title = "Proactive Tax Planning & Tax Preparation";
+const description =
+  "Year-round tax strategy and annual tax preparation memberships for business owners, high-income households and retirees.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    images: [defaultSharingImage],
+  },
+};
 
 const audiences = [
   ["01", "Business owners", "Coordinate business and personal tax decisions, entity structure, retirement plans and cash flow."],
