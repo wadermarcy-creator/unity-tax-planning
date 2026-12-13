@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultSharingImage } from "@/lib/metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -47,6 +48,7 @@ export async function generateMetadata({
       canonical: pageUrl,
     },
     openGraph: {
+      images: [defaultSharingImage],
       title: `${example.title} | Unity Tax Planning`,
       description: example.shortDescription,
       url: pageUrl,

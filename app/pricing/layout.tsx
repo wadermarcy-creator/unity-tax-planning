@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultSharingImage } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: "Tax Planning Pricing",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
+    images: [defaultSharingImage],
     title: "Tax Planning Pricing | Unity Tax Planning",
     description:
       "Compare tax planning engagement options for high-income families, business owners, retirees, investors, and complex planning situations.",

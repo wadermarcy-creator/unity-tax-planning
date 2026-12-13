@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultSharingImage } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   title: "Tax Planning Frequently Asked Questions",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
+    images: [defaultSharingImage],
     title: "Tax Planning FAQ | Unity Tax Planning",
     description:
       "Learn how proactive tax planning works, what an engagement may include, how pricing is determined, and how Unity Tax Planning coordinates with other professionals.",

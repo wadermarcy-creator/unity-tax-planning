@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { defaultSharingImage } from "@/lib/metadata";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -8,7 +9,26 @@ import { articles } from "../articles";
 import { cornerstone } from "../cornerstone";
 type Props = { params: Promise<{slug:string}> };
 export function generateStaticParams(){return articles.map(([slug])=>({slug}));}
-export async function generateMetadata({params}:Props):Promise<Metadata>{const {slug}=await params;const a=articles.find(x=>x[0]===slug);return a?{title:a[2],description:a[3],alternates:{canonical:"/insights/"+slug},openGraph:{type:"article",title:a[2],description:a[3]}}:{};}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const article = articles.find(([articleSlug]) => articleSlug === slug);
+  if (!article) return {};
+
+  const [, , title, description] = article;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/insights/${slug}` },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      images: [defaultSharingImage],
+    },
+  };
+}
+
 export default async function Guide({params}:Props){
 const {slug}=await params;const a=articles.find(x=>x[0]===slug);const g=cornerstone[slug];if(!a||!g)notFound();
 const minutes=Math.ceil(g.sections.flat().join(" ").split(/\s+/).length/200);
