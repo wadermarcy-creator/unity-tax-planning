@@ -1,0 +1,44 @@
+project_id = "unity-phase2-synthetic"
+[api]
+enabled = true
+port = 55321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 17
+[studio]
+enabled = true
+port = 55323
+[local_smtp]
+enabled = true
+port = 55324
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+[auth]
+enabled = true
+site_url = "http://localhost:3102"
+additional_redirect_urls = ["http://localhost:3102/portal"]
+jwt_expiry = 900
+enable_signup = false
+enable_anonymous_sign_ins = false
+minimum_password_length = 12
+[auth.email]
+enabled = true
+enable_confirmations = true
+double_confirm_changes = true
+[auth.email.template.invite]
+subject = "Your Unity portal invitation"
+content_path = "./supabase/templates/invite.html"
+[auth.email.template.recovery]
+subject = "Recover your Unity portal access"
+content_path = "./supabase/templates/recovery.html"
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+[auth.rate_limit]
+email_sent = 20
+sign_in_sign_ups = 15
+token_verifications = 15

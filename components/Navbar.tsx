@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
+const serviceLinks = [
+  { label: "Tax planning & preparation", href: "/how-it-works" },
+  { label: "Accounting & bookkeeping", href: "/accounting-bookkeeping" },
+  { label: "Business memberships", href: "/pricing#business-memberships" },
+];
 const navItems = [
-  { label: "How It Works", href: "/how-it-works" },
   { label: "Samples", href: "/example-plans" },
   { label: "Insights", href: "/insights" },
   { label: "About", href: "/about" },
@@ -15,72 +19,77 @@ const navItems = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const serviceMenu = useRef<HTMLDivElement>(null);
+  const serviceButton = useRef<HTMLButtonElement>(null);
+  const mobileButton = useRef<HTMLButtonElement>(null);
+
+  function closeNavigation() {
+    setServicesOpen(false);
+    setIsOpen(false);
+  }
+
+  useEffect(() => {
+    if (!servicesOpen && !isOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (servicesOpen) {
+        setServicesOpen(false);
+        serviceButton.current?.focus();
+      } else {
+        setIsOpen(false);
+        mobileButton.current?.focus();
+      }
+    }
+    function closeOnOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !serviceMenu.current?.contains(event.target)) {
+        setServicesOpen(false);
+      }
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutside);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutside);
+    };
+  }, [servicesOpen, isOpen]);
 
   return (
-    <header className="border-b border-white/10 bg-[#10243b]">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-        <Link href="/" className="flex items-center gap-3">
-              <Image src="/unity-tax-logo.PNG" alt="Unity Tax Planning" width={1664} height={928} className="h-16 w-auto object-contain sm:h-20" />
-            </Link>
-
-        <nav className="hidden items-center gap-4 lg:gap-5 text-sm font-semibold text-slate-300 md:flex">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="transition hover:text-white"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <Link
-          href="/tax-opportunity-scan"
-          className="hidden rounded-full bg-[#d6bc87] px-6 py-3 text-sm font-bold text-[#030817] shadow-sm transition hover:bg-[#f8f5ef] md:inline-flex"
-        >
-          Start My Assessment
+    <header className="relative z-20 border-b border-white/10 bg-[#10243b] text-white">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 px-6 py-5">
+        <Link href="/" onClick={closeNavigation}>
+          <Image src="/unity-tax-logo.PNG" alt="Unity Tax Planning" width={1664} height={928} className="h-16 w-auto object-contain sm:h-20" />
         </Link>
-
-        <button
-          type="button"
-          onClick={() => setIsOpen((current) => !current)}
-          className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white md:hidden"
-          aria-label="Open navigation menu"
-          aria-expanded={isOpen}
-        >
-          <span className="flex flex-col gap-1.5">
-            <span className="block h-0.5 w-6 rounded-full bg-white" />
-            <span className="block h-0.5 w-6 rounded-full bg-white" />
-            <span className="block h-0.5 w-6 rounded-full bg-white" />
-          </span>
+        <button ref={mobileButton} type="button" aria-controls="site-navigation" aria-expanded={isOpen}
+          className="rounded-md border border-white/30 px-4 py-2 text-sm font-semibold lg:hidden"
+          onClick={() => { setIsOpen(!isOpen); setServicesOpen(false); }}>
+          {isOpen ? "Close menu" : "Menu"}
         </button>
+        <nav id="site-navigation" aria-label="Main navigation"
+          className={`${isOpen ? "flex" : "hidden"} mt-4 w-full flex-col gap-4 border-t border-white/15 pt-5 text-sm font-semibold text-slate-200 lg:mt-0 lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-5 lg:border-0 lg:pt-0`}>
+          <div ref={serviceMenu} className="relative" onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setServicesOpen(false);
+          }}>
+            <button ref={serviceButton} type="button" aria-expanded={servicesOpen} aria-controls="services-links"
+              onClick={() => setServicesOpen(!servicesOpen)} className="flex items-center gap-2 hover:text-white">
+              Services <span aria-hidden="true" className={`h-2 w-2 border-r border-b ${servicesOpen ? "-rotate-[135deg]" : "rotate-45 -translate-y-0.5"}`} />
+            </button>
+            <div id="services-links" hidden={!servicesOpen}
+              className="mt-3 min-w-56 rounded-md border border-[#ded7ca] bg-[#f8f5ef] py-2 text-[#10243b] shadow-md lg:absolute lg:left-0">
+              {serviceLinks.map((item) => (
+                <Link key={item.href} href={item.href} onClick={closeNavigation} className="block px-4 py-2.5 hover:bg-[#eae3d6]">
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+          {navItems.map((item) => (
+            <Link key={item.href} href={item.href} onClick={closeNavigation} className="hover:text-white">{item.label}</Link>
+          ))}
+          <a href="/portal" onClick={closeNavigation} className="rounded-full border border-[#d6bc87]/60 px-4 py-2.5 text-center hover:bg-white/10">Client Login</a>
+          <Link href="/tax-opportunity-scan" onClick={closeNavigation} className="rounded-full bg-[#d6bc87] px-5 py-3 text-center font-bold text-[#10243b] hover:bg-[#e8d3aa]">Start My Assessment</Link>
+        </nav>
       </div>
-
-      {isOpen && (
-        <div className="border-t border-white/10 bg-[#10243b] px-6 py-5 md:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col gap-3">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-base font-bold text-white transition hover:bg-white/10"
-              >
-                {item.label}
-              </Link>
-            ))}
-
-            <Link
-              href="/tax-opportunity-scan"
-              onClick={() => setIsOpen(false)}
-              className="rounded-lg bg-[#d6bc87] px-5 py-4 text-center text-base font-black text-[#10243b] shadow-lg shadow-black/10 transition hover:bg-[#e5d2ab]"
-            >
-              Start My Assessment
-            </Link>
-          </nav>
-        </div>
-      )}
     </header>
   );
 }

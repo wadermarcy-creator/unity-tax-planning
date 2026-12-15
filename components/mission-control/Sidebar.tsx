@@ -22,6 +22,7 @@ const navSections = [
  {label:"Relationships",items:[{label:"Assessments",href:"/mission-control/assessments",icon:FileText},{label:"Prospects",href:"/mission-control/prospects",icon:Users},{label:"Clients",href:"/mission-control/clients",icon:UserRound},{label:"Pipeline",href:"/mission-control/pipeline",icon:BriefcaseBusiness}]},
  {label:"Revenue",items:[{label:"Revenue Intelligence",href:"/mission-control/revenue",icon:TrendingUp},{label:"Reports",href:"/mission-control/reports",icon:BarChart3}]},
  {label:"Marketing",items:[{label:"Campaign Watch",href:"/mission-control/campaign-watch",icon:BarChart3},{label:"Campaigns",href:"/mission-control/marketing/campaigns",icon:Megaphone},{label:"Campaign Factory",href:"/mission-control/marketing/campaign-factory",icon:Factory},{label:"Landing Pages",href:"/mission-control/marketing/landing-pages",icon:ScrollText}]},
+ {label:"Service Delivery",items:[{label:"Accounting & Client Portal",href:"/portal",icon:BriefcaseBusiness}]},
  {label:"Planning Studio",items:[{label:"Opportunity Engine",href:"/mission-control/opportunity-engine",icon:Brain},{label:"Strategy Builder",href:"/mission-control/strategy-builder",icon:ScrollText},{label:"Client Copilot",href:"/mission-control/client-copilot",icon:UserRound}]},
  {label:"Insights",items:[{label:"Insights Publisher",href:"/mission-control/insights",icon:FileText}]}
 ];
@@ -56,6 +57,8 @@ export default function Sidebar() {
             <div className="space-y-1">
               {section.items.map((item) => {
                 const Icon = item.icon;
+                // The portal loads its own document security policy.
+                const NavigationLink = item.href === "/portal" ? "a" : Link;
 
                 const isActive =
                   item.href === "/mission-control"
@@ -64,7 +67,7 @@ export default function Sidebar() {
                       pathname.startsWith(`${item.href}/`);
 
                 return (
-                  <Link
+                  <NavigationLink
                     key={`${section.label}-${item.label}`}
                     href={item.href}
                     className={`flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium transition ${
@@ -75,7 +78,7 @@ export default function Sidebar() {
                   >
                     <Icon className="h-5 w-5" />
                     {item.label}
-                  </Link>
+                  </NavigationLink>
                 );
               })}
             </div>

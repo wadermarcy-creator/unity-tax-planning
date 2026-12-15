@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { captureAttribution, getStoredAttribution } from "@/lib/attribution";
 import DisclosureFooter from "@/components/DisclosureFooter";
+import { accountingQuestions, accountingServiceChoice } from "@/lib/accounting-assessment";
 
 type QualificationAnswers = {
   profile: string;
@@ -41,6 +41,7 @@ export default function TaxOpportunityScanPage() {
   const [validationMessage, setValidationMessage] = useState("");
   const [missingRequiredFields, setMissingRequiredFields] = useState<string[]>([]);
   const [showAssessment, setShowAssessment] = useState(false);
+  const [serviceInterest, setServiceInterest] = useState("");
   const [qualificationAnswers, setQualificationAnswers] =
     useState<QualificationAnswers>({
       profile: "",
@@ -112,6 +113,9 @@ export default function TaxOpportunityScanPage() {
     setQualificationMessage("");
     setValidationMessage("");
     setMissingRequiredFields([]);
+    if (!serviceInterest && new URLSearchParams(window.location.search).get("service") === "accounting") {
+      setServiceInterest(accountingServiceChoice);
+    }
     setShowAssessment(true);
     scrollToElement("tax-scan-full-assessment");
   }
@@ -1146,13 +1150,15 @@ export default function TaxOpportunityScanPage() {
                       id="desired_service"
                       name="desired_service"
                       required
-                      defaultValue=""
+                      value={serviceInterest}
+                      onChange={(event) => setServiceInterest(event.target.value)}
                       className={inputClasses}
                     >
                       <option value="" disabled>
                         Select an engagement
                       </option>
                       <option>Unity Tax Opportunity Assessment™</option>
+                      <option>{accountingServiceChoice}</option>
                       <option>Comprehensive Tax Strategy Review</option>
                       <option>
                         Advanced Planning or Family Office Coordination
@@ -1186,6 +1192,20 @@ export default function TaxOpportunityScanPage() {
                     </select>
                   </div>
 
+                  {(qualificationAnswers.profile === "Business owner" || serviceInterest === accountingServiceChoice) && (
+                    <fieldset className="grid gap-5 border-y border-[#ded7ca] py-5 md:col-span-2 md:grid-cols-2">
+                      <legend className="px-2 font-semibold">Business accounting needs</legend>
+                      {accountingQuestions.map((question) => (
+                        <div key={question.field}>
+                          <label htmlFor={question.field} className="mb-2 block text-sm font-black">{question.label}</label>
+                          <select id={question.field} name={question.field} defaultValue="" className={inputClasses}>
+                            <option value="">Optional</option>
+                            {question.options.map((option) => <option key={option}>{option}</option>)}
+                          </select>
+                        </div>
+                      ))}
+                    </fieldset>
+                  )}
                   <div className="md:col-span-2">
                     <label
                       htmlFor="referral_source"

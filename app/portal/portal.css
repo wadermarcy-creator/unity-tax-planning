@@ -1,0 +1,187 @@
+.unity-portal {
+  min-height: 100vh;
+  background: #f7f5ef;
+  color: #142840;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.portal-mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem clamp(1rem, 6vw, 6rem);
+  color: #fff;
+  background: #10243b;
+  border-bottom: 2px solid #c4a469;
+}
+.portal-mast > a {
+  font-family: Georgia, serif;
+  line-height: 0.98;
+  font-size: 1.85rem;
+  text-decoration: none;
+  letter-spacing: 0.025em;
+}
+.portal-mast > a span {
+  display: block;
+  color: #e5ca93;
+  font-size: 1.02rem;
+  letter-spacing: normal;
+}
+.portal-mast small {
+  font-size: 0.8rem;
+  color: #efe4ce;
+}
+.portal-login,
+.portal-panel {
+  background: #fff;
+  border: 1px solid #dcd8cd;
+  border-radius: 0.65rem;
+  padding: clamp(1.1rem, 3vw, 2.4rem);
+}
+.portal-login {
+  max-width: 30rem;
+  margin: clamp(2rem, 12vh, 8rem) auto;
+}
+.portal-eyebrow {
+  font-size: 0.75rem;
+  color: #745d31;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.portal-home {
+  max-width: 83rem;
+  padding: clamp(1rem, 4vw, 3.3rem);
+  margin: auto;
+}
+.portal-home h1,
+.portal-login h1,
+.portal-panel h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  line-height: 1.13;
+}
+.portal-home h1,
+.portal-login h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0.5rem 0 1rem;
+}
+.portal-panel h2 {
+  font-size: 1.55rem;
+}
+.portal-panel h3 {
+  font-size: 1rem;
+  font-weight: 650;
+  margin: 1.3rem 0 0.55rem;
+}
+.portal-login form,
+.portal-panel form {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.portal-login label,
+.portal-panel label,
+.entity-chooser {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.portal-login input,
+.portal-panel input,
+.portal-panel select,
+.entity-chooser select {
+  border: 1px solid #a6afba;
+  border-radius: 0.3rem;
+  background: white;
+  padding: 0.65rem;
+  color: #10243b;
+  min-width: 0;
+  width: 100%;
+  font-size: 1rem;
+}
+.portal-login button,
+.portal-panel button,
+.portal-head button {
+  padding: 0.62rem 1rem;
+  background: #10243b;
+  color: #fff;
+  border-radius: 0.35rem;
+  font-weight: 600;
+}
+.portal-login .quiet {
+  background: transparent;
+  color: #32465b;
+  text-decoration: underline;
+  padding: 0.5rem 0;
+}
+.portal-login p,
+.portal-panel p {
+  margin: 0.7rem 0;
+  line-height: 1.6;
+}
+.portal-login a {
+  text-decoration: underline;
+}
+.portal-home button,
+.portal-login button {
+  cursor: pointer;
+}
+.portal-home button:disabled,
+.portal-login button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.portal-head,
+.portal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.portal-row {
+  border-bottom: 1px solid #e7e5df;
+  padding: 0.7rem 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.portal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 1.2rem 0 1.5rem;
+  padding: 0.35rem;
+  background: #e9e5db;
+  border-radius: 0.4rem;
+}
+.portal-nav button {
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.3rem;
+}
+.portal-nav [aria-current] {
+  background: #10243b;
+  color: white;
+}
+.entity-chooser {
+  max-width: 25rem;
+}
+.unity-portal :focus-visible {
+  outline: 3px solid #916d25;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .portal-login {
+    margin: 1rem;
+  }
+  .portal-nav button {
+    flex: 1 1 auto;
+  }
+  .portal-head {
+    align-items: flex-start;
+  }
+  .portal-home {
+    padding-bottom: 3rem;
+  }
+}

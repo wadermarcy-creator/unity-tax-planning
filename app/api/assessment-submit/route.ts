@@ -1,30 +1,9 @@
 import "server-only";
+import { accountingQuestions, accountingServiceChoice } from "@/lib/accounting-assessment";
 import {createHmac} from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-type AssessmentEmailPayload = {
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  phone?: string;
-  householdIncome?: string;
-  investableAssets?: string;
-  retirementAssets?: string;
-  planningGoal?: string;
-  desiredService?: string;
-  urgency?: string;
-  referralSource?: string;
-  leadScore?: number;
-  leadGrade?: string;
-  qualificationProfile?: string;
-  qualificationIncome?: string;
-  qualificationAssets?: string;
-  qualificationConcern?: string;
-  qualificationTeam?: string;
-  selectedTopics?: string[];
-  concernSummary?: string;
-  calendlyLink?: string;
-};
+type Receipt = { firstName: string };
 
 const calendlyLink = "https://calendly.com/wade-unitytaxplanning/30min";
 const internalAlertEmail =
@@ -39,11 +18,6 @@ function clean(value: unknown) {
   return String(value || "").trim();
 }
 
-function getFullName(payload: AssessmentEmailPayload) {
-  const fullName = `${clean(payload.firstName)} ${clean(payload.lastName)}`.trim();
-  return fullName || "New assessment submitter";
-}
-
 function escapeHtml(value: unknown) {
   return clean(value)
     .replaceAll("&", "&amp;")
@@ -53,18 +27,9 @@ function escapeHtml(value: unknown) {
     .replaceAll("'", "&#039;");
 }
 
-function formatTextValue(value: unknown) {
-  const cleaned = clean(value);
-  return cleaned || "Not provided";
-}
-
-function formatHtmlValue(value: unknown) {
-  return escapeHtml(formatTextValue(value));
-}
-
-function buildProspectText(payload: AssessmentEmailPayload) {
+function buildProspectText(payload: Receipt) {
   const firstName = clean(payload.firstName) || "there";
-  const bookingLink = clean(payload.calendlyLink) || calendlyLink;
+  const bookingLink = calendlyLink;
 
   return [
     `Hi ${firstName},`,
@@ -85,9 +50,9 @@ function buildProspectText(payload: AssessmentEmailPayload) {
   ].join("\n");
 }
 
-function buildProspectHtml(payload: AssessmentEmailPayload) {
+function buildProspectHtml(payload: Receipt) {
   const firstName = escapeHtml(clean(payload.firstName) || "there");
-  const bookingLink = clean(payload.calendlyLink) || calendlyLink;
+  const bookingLink = calendlyLink;
 
   return `
     <div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#111827;background:#ffffff;margin:0;padding:0;">
@@ -106,94 +71,6 @@ function buildProspectHtml(payload: AssessmentEmailPayload) {
       <p>Thanks,</p>
 
       <p>Wade Marcy<br />Unity Tax Planning</p>
-    </div>
-  `;
-}
-
-function buildInternalText(payload: AssessmentEmailPayload) {
-  const topics = Array.isArray(payload.selectedTopics)
-    ? payload.selectedTopics.join(", ")
-    : "Not provided";
-
-  return [
-    "New Unity Tax Opportunity Scan submitted",
-    "",
-    `Name: ${getFullName(payload)}`,
-    `Email: ${formatTextValue(payload.email)}`,
-    `Phone: ${formatTextValue(payload.phone)}`,
-    `Lead score: ${formatTextValue(payload.leadScore)}`,
-    `Lead grade: ${formatTextValue(payload.leadGrade)}`,
-    `Household income: ${formatTextValue(payload.householdIncome)}`,
-    `Investable assets: ${formatTextValue(payload.investableAssets)}`,
-    `Retirement assets: ${formatTextValue(payload.retirementAssets)}`,
-    `Planning goal: ${formatTextValue(payload.planningGoal)}`,
-    `Service interest: ${formatTextValue(payload.desiredService)}`,
-    `Urgency: ${formatTextValue(payload.urgency)}`,
-    `Referral source: ${formatTextValue(payload.referralSource)}`,
-    `Qualification profile: ${formatTextValue(payload.qualificationProfile)}`,
-    `Qualification team: ${formatTextValue(payload.qualificationTeam)}`,
-    `Selected topics: ${topics || "Not provided"}`,
-    "",
-    "Concern summary:",
-    formatTextValue(payload.concernSummary),
-    "",
-    "Mission Control: https://www.unitytaxplanning.com/mission-control/assessments",
-  ].join("\n");
-}
-
-function buildInternalHtml(payload: AssessmentEmailPayload) {
-  const topics = Array.isArray(payload.selectedTopics)
-    ? payload.selectedTopics.join(", ")
-    : "Not provided";
-
-  const rows = [
-    ["Name", getFullName(payload)],
-    ["Email", payload.email],
-    ["Phone", payload.phone],
-    ["Lead score", payload.leadScore],
-    ["Lead grade", payload.leadGrade],
-    ["Household income", payload.householdIncome],
-    ["Investable assets", payload.investableAssets],
-    ["Retirement assets", payload.retirementAssets],
-    ["Planning goal", payload.planningGoal],
-    ["Service interest", payload.desiredService],
-    ["Urgency", payload.urgency],
-    ["Referral source", payload.referralSource],
-    ["Qualification profile", payload.qualificationProfile],
-    ["Qualification income", payload.qualificationIncome],
-    ["Qualification assets", payload.qualificationAssets],
-    ["Qualification concern", payload.qualificationConcern],
-    ["Qualification team", payload.qualificationTeam],
-    ["Selected topics", topics],
-  ];
-
-  return `
-    <div style="margin:0;padding:0;background:#020617;font-family:Arial,Helvetica,sans-serif;color:#e2e8f0;">
-      <div style="max-width:720px;margin:0 auto;padding:32px 20px;">
-        <div style="background:#0f172a;border:1px solid #1e293b;border-radius:24px;padding:32px;box-shadow:0 20px 40px rgba(0,0,0,0.35);">
-          <p style="margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:#93c5fd;">New Assessment</p>
-          <h1 style="margin:0 0 20px;font-size:28px;line-height:1.15;color:#ffffff;">New Unity Tax Opportunity Scan submitted</h1>
-          <div style="display:block;margin:0 0 22px;">
-            ${rows
-              .map(
-                ([label, value]) => `
-                  <div style="border-bottom:1px solid #1e293b;padding:12px 0;">
-                    <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#64748b;">${escapeHtml(label)}</div>
-                    <div style="margin-top:4px;font-size:15px;line-height:1.6;color:#f8fafc;">${formatHtmlValue(value)}</div>
-                  </div>
-                `,
-              )
-              .join("")}
-          </div>
-          <div style="border-radius:18px;background:#020617;border:1px solid #1e293b;padding:18px;margin:0 0 24px;">
-            <p style="margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#93c5fd;">Concern Summary</p>
-            <pre style="white-space:pre-wrap;margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#cbd5e1;">${escapeHtml(payload.concernSummary)}</pre>
-          </div>
-          <p style="margin:0;">
-            <a href="https://www.unitytaxplanning.com/mission-control/assessments" style="display:inline-block;border-radius:16px;background:#2563eb;color:#ffffff;font-size:15px;font-weight:800;text-decoration:none;padding:14px 22px;">Open Mission Control</a>
-          </p>
-        </div>
-      </div>
     </div>
   `;
 }
@@ -228,8 +105,7 @@ async function sendResendEmail(input: {
   });
 
   if (!response.ok) {
-    const details = await response.text();
-    throw new Error(`Resend email failed: ${details}`);
+    throw new Error(`Assessment email delivery failed (${response.status}).`);
   }
 
   return response.json();
@@ -249,11 +125,12 @@ export async function POST(request: Request) {
     let body; try { body=JSON.parse(raw); } catch { return NextResponse.json({ok:false},{status:400}); }
     if (!body || typeof body !== "object" || !body.fields || typeof body.fields !== "object" || !body.qualification || typeof body.qualification !== "object") return NextResponse.json({ok:false},{status:400});
     if (body.fields.website_url) return NextResponse.json({ok:false},{status:400});
-    const fieldsAllowed: Record<string,string[]> = {"household_income":["Under $150k","$150k - $250k","$250k - $500k","$500k - $1M","$1M+"],"investable_assets":["Under $250k","$250k - $500k","$500k - $1M","$1M - $5M","$5M+"],"retirement_assets":["Under $250k","$250k - $500k","$500k - $1M","$1M - $3M","$3M+"],"planning_goal":["Reduce lifetime taxes","Prepare for retirement","Improve business tax planning","Plan for a large sale or capital gain","Improve investment tax efficiency","Give to charity more efficiently","Coordinate tax, estate, and financial planning","I am not sure yet"],"desired_service":["Unity Tax Opportunity Assessment™","Comprehensive Tax Strategy Review","Advanced Planning or Family Office Coordination","I am not sure yet"],"urgency":["Within 30 days","Within 3 months","This year","Just exploring for now"],"referral_source":["Friend, family member, or client","Financial advisor","CPA or tax professional","Attorney","Google or another search engine","LinkedIn or social media","Unity Financial Planning Group","Other"]};
+    const fieldsAllowed: Record<string,string[]> = {"household_income":["Under $150k","$150k - $250k","$250k - $500k","$500k - $1M","$1M+"],"investable_assets":["Under $250k","$250k - $500k","$500k - $1M","$1M - $5M","$5M+"],"retirement_assets":["Under $250k","$250k - $500k","$500k - $1M","$1M - $3M","$3M+"],"planning_goal":["Reduce lifetime taxes","Prepare for retirement","Improve business tax planning","Plan for a large sale or capital gain","Improve investment tax efficiency","Give to charity more efficiently","Coordinate tax, estate, and financial planning","I am not sure yet"],"desired_service":[accountingServiceChoice,"Unity Tax Opportunity Assessment™","Comprehensive Tax Strategy Review","Advanced Planning or Family Office Coordination","I am not sure yet"],"urgency":["Within 30 days","Within 3 months","This year","Just exploring for now"],"referral_source":["Friend, family member, or client","Financial advisor","CPA or tax professional","Attorney","Google or another search engine","LinkedIn or social media","Unity Financial Planning Group","Other"]};
+    for (const question of accountingQuestions) fieldsAllowed[question.field] = [...question.options];
     const qualificationAllowed: Record<string,string[]> = {"profile":["Business owner","High-income W-2 professional","Real estate investor","Retired or approaching retirement","Other"],"income":["Under $150k","$150k - $250k","$250k - $500k","$500k - $1M","$1M+"],"assets":["Under $250k","$250k - $500k","$500k - $1M","$1M - $5M","$5M+"],"concern":["Paying too much in taxes","Business tax planning","Selling a business or asset","Retirement tax strategy","Capital gains","Estate or legacy planning","I am not sure yet"],"team":["CPA and financial advisor","CPA only","Financial advisor only","Neither"]};
     const formData = new FormData();
     const required = ["first_name","last_name","email","household_income","investable_assets","planning_goal","desired_service","urgency","biggest_tax_concern"];
-    const optional = ["phone","retirement_assets","referral_source","business_owner","retiring_soon","charitable_giving","current_advisor","current_cpa","upcoming_sale","taxable_investments","large_retirement_accounts","estate_planning","stock_compensation"];
+    const optional = [...accountingQuestions.map((question) => question.field),"phone","retirement_assets","referral_source","business_owner","retiring_soon","charitable_giving","current_advisor","current_cpa","upcoming_sale","taxable_investments","large_retirement_accounts","estate_planning","stock_compensation"];
     for (const key of [...required,...optional]) {
       const value = body.fields?.[key];
       if (value === undefined && !required.includes(key)) continue;
@@ -487,6 +364,10 @@ export async function POST(request: Request) {
       }`,
       `RETIREMENT ASSETS: ${retirementAssets}`,
       `SERVICE INTEREST: ${desiredService}`,
+      ...accountingQuestions.flatMap((question) => {
+        const answer = formData.get(question.field);
+        return answer ? [`${question.label} ${answer}`] : [];
+      }),
       `URGENCY: ${urgency}`,
       `REFERRAL SOURCE: ${referralSource}`,
     ].join("\n\n");
@@ -545,31 +426,9 @@ export async function POST(request: Request) {
     }
     const {error} = await db.from("tax_leads").insert(fullLaunchPayload);
     if (error) { console.error("Assessment insert failed",error.code); return NextResponse.json({ok:false},{status:500}); }
-    const payload: AssessmentEmailPayload = {
-      firstName: String(formData.get("first_name") || ""),
-      lastName: String(formData.get("last_name") || ""),
-      email: String(formData.get("email") || ""),
-      phone: String(formData.get("phone") || ""),
-      householdIncome: String(formData.get("household_income") || ""),
-      investableAssets: String(formData.get("investable_assets") || ""),
-      retirementAssets: String(formData.get("retirement_assets") || ""),
-      planningGoal: String(formData.get("planning_goal") || ""),
-      desiredService: String(formData.get("desired_service") || ""),
-      urgency: String(formData.get("urgency") || ""),
-      referralSource: String(formData.get("referral_source") || ""),
-      leadScore,
-      leadGrade,
-      qualificationProfile: qualificationAnswers.profile,
-      qualificationIncome: qualificationAnswers.income,
-      qualificationAssets: qualificationAnswers.assets,
-      qualificationConcern: qualificationAnswers.concern,
-      qualificationTeam: qualificationAnswers.team,
-      selectedTopics: getCheckedTopics(formData),
-      concernSummary,
-      calendlyLink: "https://calendly.com/wade-unitytaxplanning/30min",
-    };
-    const prospectEmail = clean(payload.email);
-    const fullName = getFullName(payload);
+    const payload: Receipt = { firstName: String(formData.get("first_name") || "") };
+    const prospectEmail = String(formData.get("email") || "");
+    const assessmentsUrl = "https://www.unitytaxplanning.com/mission-control/assessments";
 
     const emailJobs: Promise<unknown>[] = [];
 
@@ -587,9 +446,9 @@ export async function POST(request: Request) {
     emailJobs.push(
       sendResendEmail({
         to: internalAlertEmail,
-        subject: `New Unity Tax Assessment: ${fullName}`,
-        html: buildInternalHtml(payload),
-        text: buildInternalText(payload),
+        subject: "A new assessment is ready for review",
+        html: `<p>A new assessment is ready. <a href="${assessmentsUrl}">Review in Mission Control</a>.</p>`,
+        text: `A new assessment is ready. Sign in to Mission Control at ${assessmentsUrl}.`,
       }),
     );
 

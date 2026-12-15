@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Leaving staff pages loads a new document so public analytics cannot persist on Back. */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -247,12 +248,12 @@ export default function MissionControlDashboardPage() {
               </p>
 
               <div className="mt-5 grid gap-3">
-                <Link
+                <a
                   href="/tax-opportunity-scan"
                   className="rounded-2xl border border-slate-700 bg-slate-900 px-5 py-4 font-black text-white transition hover:border-blue-500"
                 >
                   Open Assessment
-                </Link>
+                </a>
 
                 <Link
                   href="/admin/leads"
@@ -261,12 +262,12 @@ export default function MissionControlDashboardPage() {
                   Review Leads
                 </Link>
 
-                <Link
+                <a
                   href="/example-plans"
                   className="rounded-2xl border border-slate-700 bg-slate-900 px-5 py-4 font-black text-white transition hover:border-blue-500"
                 >
                   View Sample Reports
-                </Link>
+                </a>
               </div>
             </section>
           </aside>

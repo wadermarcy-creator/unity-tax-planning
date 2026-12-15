@@ -1,0 +1,228 @@
+.workspace {
+  color: #172f47;
+  max-width: 84rem;
+  margin-inline: auto;
+  min-width: 0;
+}
+.workspace * {
+  box-sizing: border-box;
+}
+.header,
+.cardHead,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.heading {
+  font-family: Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.subheading {
+  font-family: Georgia, serif;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  color: #152d45;
+}
+.eyebrow {
+  font-size: 0.73rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #735b30;
+}
+.muted {
+  color: #4d6174;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 1.5rem 0;
+  padding: 0.4rem;
+  border: 1px solid #dcd6ca;
+  background: #ece8df;
+  border-radius: 0.8rem;
+}
+.tabs button {
+  flex: 1 0 auto;
+  padding: 0.54rem 0.82rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.tabs button[aria-current="page"] {
+  background: #163049;
+  color: white;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+.card,
+.sheet {
+  border: 1px solid #ded8cc;
+  border-radius: 0.9rem;
+  background: #fffefb;
+  padding: clamp(1rem, 2vw, 1.6rem);
+  min-width: 0;
+}
+.stack,
+.form {
+  display: grid;
+  gap: 1rem;
+}
+.sheet {
+  margin-top: 1rem;
+}
+.metric {
+  color: #163049;
+  font-family: Georgia, serif;
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+  font-variant-numeric: tabular-nums;
+}
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #233d53;
+}
+.field input,
+.field select,
+.field textarea {
+  border: 1px solid #b6bdc1;
+  border-radius: 0.45rem;
+  background: white;
+  color: #192d41;
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.55rem 0.65rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.field textarea {
+  min-height: 4.8rem;
+  resize: vertical;
+}
+.workspace :focus-visible {
+  outline: 3px solid #876526;
+  outline-offset: 2px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+.button,
+.secondary,
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 0.45rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.button {
+  background: #17344e;
+  color: white;
+}
+.secondary {
+  background: #f2eee4;
+  color: #20394e;
+  border: 1px solid #dcd6ca;
+}
+.button:disabled,
+.secondary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.link {
+  color: #635128;
+  text-decoration: underline;
+  padding: 0.55rem 0.2rem;
+}
+.row {
+  display: flex;
+  gap: 0.6rem 1rem;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  flex-wrap: wrap;
+  border-top: 1px solid #e7e2d8;
+  padding: 0.8rem 0;
+  text-align: left;
+}
+button.row {
+  cursor: pointer;
+}
+.list {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+}
+.pill {
+  display: inline-block;
+  border-radius: 1rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  background: #ece8de;
+  color: #604f2f;
+}
+.pill[data-status="resolved"],
+.pill[data-status="answered"] {
+  background: #e1ede5;
+  color: #2b543b;
+}
+.unread {
+  display: inline-block;
+  margin-left: 0.5rem;
+  color: #705624;
+  font-weight: bold;
+  font-size: 0.75rem;
+}
+.message {
+  border-left: 2px solid #cab588;
+  padding: 0.65rem 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.notice {
+  border: 1px solid #d5c9b2;
+  border-radius: 0.55rem;
+  padding: 0.8rem;
+  margin: 0.6rem 0;
+  background: #f5f0e5;
+  color: #233d53;
+}
+.list strong,
+.card p {
+  overflow-wrap: anywhere;
+}
+.summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.35rem 0;
+}
+.meta {
+  color: #516375;
+  font-size: 0.8rem;
+  margin-top: 0.22rem;
+}
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
