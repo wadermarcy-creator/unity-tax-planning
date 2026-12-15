@@ -2,6 +2,12 @@
 
 The merchant is **Unity Tax & Accounting sandbox**, account `acct_1Un0zRGsFXwuMoLs`. Each business or household gets its own Stripe customer. Staff record a reference to the signed agreement, the agreed one-time and monthly amounts, the tax-planning and accounting portions, and the earliest start date. Only an assigned owner can record these terms or copy a test checkout link. Assigned clients can open their own checkout, invoices and billing portal. Amanda’s professional role has no access to client billing.
 
+## Owner setup for Unity
+
+The connected Unity sandbox is ready for testing. You can use the same Stripe login you use for Understand Your Retirement. In the Stripe Dashboard, open the account menu at the top left and select Unity’s live account when you are ready to verify it. If Unity has no live account, select **New account** and set it up in the Unity LLC’s legal name. Enter the business verification and payout details directly in Stripe. Confirm the customer-facing business name, statement descriptor and support contact. [Stripe account switching](https://docs.stripe.com/get-started/account/multiple-accounts) · [Account setup](https://docs.stripe.com/get-started/account/set-up)
+
+The owner records the client's signed fees in the portal. The client pays through Stripe Checkout. Verified Stripe events supply the client’s invoice history and Unity’s collections in Operations. The professional submits compensation to Unity for review. The portal does not initiate a contractor payout.
+
 ## Connect the review environment
 
 1. Start the isolated portal described in [setup](setup.md). Apply the numbered SQL, including `45-billing.sql`, to that development database.

@@ -18,6 +18,7 @@
 | --- | --- |
 | Next.js production build and TypeScript | Passed with synthetic configuration. No production credentials were used. |
 | Automated checks | All 17 portal tests passed, including the real scanner test. Repository-wide ESLint reports 33 pre-existing errors and 40 warnings. The base revision had 34 errors and 41 warnings. No new findings were introduced. |
+| Dependency review | Updated the locked development dependencies cross-spawn and minimatch within their existing ranges. After a clean install, both the full npm audit and the production-only audit reported zero known advisories. |
 | Public pages and assessment | Verified existing tax prices, proposed business prices, homepage design continuity, canonical routes, compatibility with older assessment submissions and notification privacy. Tested desktop and 390-pixel mobile layouts. Browser history and private navigation were checked with a local analytics stand-in. |
 | Portal interface | Exercised the real local sign-in and recovery forms. Exercised signed-in client, professional, owner and unassigned screens with synthetic browser fixtures. |
 | Local identity, database and storage | Verified an actual invite delivered to a local mail sink, password setup and recovery with an enrolled authenticator, MFA enforcement, a private file upload/scan/download and denial after access revocation. Verified expired and single-use links and denial of direct or cross-entity file access. |
