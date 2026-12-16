@@ -25,6 +25,10 @@ Reopening an engagement replaces its expired checkout link. If no session ID was
 
 ## Verification on this branch
 
-An actual sandbox Checkout Session returned the expected synthetic Essential total of $699, comprising $500 once and $199 monthly. An actual billing portal session for a synthetic customer with no email used the dedicated sandbox configuration. These checks created no live payments. No paid sandbox subscription or externally delivered webhook has been verified for the deployed application. The local PostgreSQL and Stripe fixture tests exercise signed-term access, retry handling, signature verification, subscription states, invoices, refunds and cent allocation. Run `npm run test:portal` to repeat them.
+The Mac review used the official Stripe CLI, authorized to the Unity sandbox, with local event forwarding. A client signed in with MFA and opened a hosted Essential Checkout showing $500 for setup and $199 for the first month. That session expired unpaid. Stripe’s Billing API then processed one test payment for the same customer and signed terms. The client saw invoice SHUVRQT4-0001 in the portal with $699 paid and $0 outstanding. The invoice link opened Stripe’s hosted invoice. Stripe confirmed the test subscription would cancel at period end.
+
+The signed `invoice.finalized` notification returned HTTP 204. The handler read the invoice from Stripe and recorded the paid status. Four simultaneous notifications received HTTP 503 while the first event held the household lock. A release rehearsal still needs to verify provider redelivery, that the invoice appears only once after retries, and a payment submitted through the hosted card form.
+
+The local PostgreSQL and Stripe fixture tests cover signed-term access, retry handling, signature verification, subscription states, refunds and cent allocation. Run `npm run test:portal` to repeat them.
 
 See [Stripe Checkout subscriptions](https://docs.stripe.com/payments/checkout/build-subscriptions), [customer portal configuration](https://docs.stripe.com/customer-management/configure-portal), and [webhook signatures](https://docs.stripe.com/webhooks/signature).

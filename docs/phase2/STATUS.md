@@ -1,6 +1,6 @@
 # Phase 2 review checklist
 
-**Status on December 15, 2026** • Development review. The application builds, the portal has been exercised locally with isolated services, and Unity’s Stripe sandbox has returned a test checkout and hosted billing portal. A hosted staging rehearsal and the owner's production decision are outstanding.
+**December 16, 2026 — Ready for the owner's local walkthrough.** A synthetic client signed in with MFA, viewed a paid $699 sandbox invoice and opened its Stripe invoice page. The owner chose a free review site on the Mac. Hosted card entry, notification redelivery and the production readiness review remain open.
 
 ## Completed
 
@@ -23,13 +23,14 @@
 | Portal interface | Exercised the real local sign-in and recovery forms. Exercised signed-in client, professional, owner and unassigned screens with synthetic browser fixtures. |
 | Local identity, database and storage | Verified an actual invite delivered to a local mail sink, password setup and recovery with an enrolled authenticator, MFA enforcement, a private file upload/scan/download and denial after access revocation. Verified expired and single-use links and denial of direct or cross-entity file access. |
 | Scanner and recovery | Tested clean and detected outcomes with ClamAV and a harmless signature. Restored a synthetic database record and the matching object bytes into independent local destinations. [Vault checks](vault-operations.md) |
-| Billing and financial operations | Exercised contract-based amounts, division allocations, partial refunds, duplicate events and role restrictions with fixtures and SQL. The remote sandbox hosted Checkout test did not take payment. |
+| Billing and financial operations | Exercised contract-based amounts, division allocations, partial refunds, duplicate events and role restrictions with fixtures and SQL. In the local review, Stripe’s Billing API collected a $699 sandbox payment against the test terms. A signed event populated the invoice. Client Billing displayed $699 paid and $0 outstanding. The invoice link opened in Stripe. The original Checkout session expired unpaid. See [billing verification](billing.md). |
 
 ## Remaining decisions and release gates
 
+- [ ] **Owner walkthrough on the Mac** — sign in as the client, find the next action in the sample household, reply to an accounting question, and open the paid invoice from Billing. Record anything a client would need help finding.
 - [ ] **Unity and Amanda** — confirm service scope and capacity, annual tax preparation charges, compensation per engagement, contractor terms, and the approved business membership prices.
 - [ ] **Isolated hosted staging** — provision a review environment with dedicated nonproduction database, Auth, private Storage, mail sink, scanner and Stripe credentials. The existing Vercel preview shares production configuration. This branch disables its automatic deployment. [Environment setup](setup.md)
-- [ ] **Hosted Stripe rehearsal** — complete a synthetic payment, deliver signed webhooks to the staged application, and verify invoice history, a failed renewal, refunds and cancellation. Confirm the Unity merchant details, bank account and applicable billing configuration in Stripe before authorizing live charges.
+- [ ] **Hosted Stripe rehearsal** — complete a fresh payment through the customer-facing Checkout card form. Verify redelivery after a temporary webhook failure, a single invoice after retries, a failed renewal, refunds and cancellation. Confirm the Unity merchant details, bank account and applicable billing configuration in Stripe before authorizing live charges.
 - [ ] **Operational and privacy review** — verify encryption and TLS across the deployed environment, retention/holds, session limits, scanner signature updates, monitoring and a full restore of both the hosted database and object bytes. Confirm privacy, consent, staff access and incident response procedures.
 - [ ] **Owner approval** — review the PR, SQL installation, restoration and rollback plan and authorize the scope of the production release. Live billing, real invitations, actual document uploads and production deployment each remain gated.
 
