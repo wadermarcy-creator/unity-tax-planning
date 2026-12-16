@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type {
   LandingPageFormState,
   LandingPageRecord,
@@ -126,12 +125,12 @@ export default function LandingLibrary({
                 </div>
 
                 <div className="flex shrink-0 flex-wrap gap-3">
-                  <Link
+                  <a
                     href={`/landing/${page.slug}`}
                     className="rounded-2xl bg-blue-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-blue-950/30 hover:bg-blue-500"
                   >
                     View
-                  </Link>
+                  </a>
 
                   <button
                     type="button"

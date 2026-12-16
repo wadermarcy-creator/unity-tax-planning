@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { accountingServices } from "@/lib/accounting-services";
 import { articles } from "./insights/articles";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -6,6 +7,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return [
+    { url: `${baseUrl}/accounting-bookkeeping`, changeFrequency: "monthly", priority: 0.9 },
+    ...accountingServices.map(({ slug }) => ({
+      url: `${baseUrl}/accounting-bookkeeping/${slug}`, changeFrequency: "monthly" as const, priority: 0.7,
+    })),
     ...articles.map(([slug]) => ({ url: `${baseUrl}/insights/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${baseUrl}/about`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/insights`, changeFrequency: "weekly", priority: 0.8 },

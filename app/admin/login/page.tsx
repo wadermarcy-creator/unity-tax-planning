@@ -1,7 +1,7 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- Leaving staff pages loads a new document so public analytics cannot persist on Back. */
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
@@ -100,7 +100,7 @@ export default function AdminLoginPage() {
 
       <section className="relative mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-12 lg:grid-cols-[1fr_0.85fr]">
         <div className="hidden lg:block">
-          <Link href="/" className="mb-12 inline-flex items-center gap-3">
+          <a href="/" className="mb-12 inline-flex items-center gap-3">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-400 to-blue-700 shadow-xl shadow-blue-950/40">
               <span className="text-2xl font-black">U</span>
             </div>
@@ -112,7 +112,7 @@ export default function AdminLoginPage() {
                 Tax Planning
               </p>
             </div>
-          </Link>
+          </a>
 
           <p className="mb-5 text-sm font-black uppercase tracking-[0.26em] text-blue-300">
             Protected Administration
@@ -155,7 +155,7 @@ export default function AdminLoginPage() {
 
         <div className="mx-auto w-full max-w-lg">
           <div className="mb-8 flex items-center justify-between lg:hidden">
-            <Link href="/" className="flex items-center gap-3">
+            <a href="/" className="flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-400 to-blue-700 shadow-lg shadow-blue-950/40">
                 <span className="text-xl font-black">U</span>
               </div>
@@ -167,14 +167,14 @@ export default function AdminLoginPage() {
                   Tax Planning
                 </p>
               </div>
-            </Link>
+            </a>
 
-            <Link
+            <a
               href="/"
               className="rounded-full border border-slate-700 px-4 py-2 text-sm font-black text-slate-200 transition hover:border-blue-400 hover:text-white"
             >
               Home
-            </Link>
+            </a>
           </div>
 
           <form

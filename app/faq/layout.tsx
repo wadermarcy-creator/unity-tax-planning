@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { defaultSharingImage } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-  title: "Tax Planning Frequently Asked Questions",
+  title: "Tax Planning and Accounting FAQs",
 
   description:
-    "Read answers to common questions about proactive tax planning, pricing, documents, CPA coordination, privacy, and the Tax Blind Spot Review.",
+    "Read answers to common questions about tax planning, proposed business bookkeeping memberships, fees, client login and document requests.",
 
   alternates: {
     canonical: "/faq",
@@ -13,18 +13,18 @@ export const metadata: Metadata = {
 
   openGraph: {
     images: [defaultSharingImage],
-    title: "Tax Planning FAQ | Unity Tax Planning",
+    title: "Tax Planning and Accounting FAQs | Unity Tax Planning",
     description:
-      "Learn how proactive tax planning works, what an engagement may include, how pricing is determined, and how Unity Tax Planning coordinates with other professionals.",
+      "Learn how Unity coordinates tax planning, bookkeeping, financial statements and annual preparation within a written engagement.",
     url: "/faq",
     type: "website",
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Tax Planning FAQ | Unity Tax Planning",
+    title: "Tax Planning and Accounting FAQs | Unity Tax Planning",
     description:
-      "Answers to common questions about proactive tax planning, pricing, documents, privacy, and professional coordination.",
+      "Learn how Unity coordinates tax planning, bookkeeping, financial statements and annual preparation within a written engagement.",
   },
 };
 

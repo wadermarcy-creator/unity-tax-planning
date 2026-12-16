@@ -23,12 +23,12 @@ export default function FAQPage() {
         {
           question: "Is this tax preparation?",
           answer:
-            "No. Tax preparation is primarily focused on accurately reporting transactions and filing a tax return after the year has ended. Unity Tax Planning focuses on identifying proactive planning opportunities before important decisions are finalized.",
+            "Our ongoing tax memberships include annual preparation within the agreed scope. One-time planning engagements focus on a particular decision. We confirm in writing which returns, entities and services are included.",
         },
         {
           question: "Do you replace my CPA or tax preparer?",
           answer:
-            "No. The goal is to work alongside your existing CPA or tax preparer. A planning engagement may produce recommendations, calculations, questions, and coordination notes that can be reviewed with the professional responsible for preparing your return.",
+            "You can keep your CPA. We agree on who maintains your books, who prepares each return and how our planning team coordinates with your existing professionals.",
         },
         {
           question: "Who is this service best for?",
@@ -39,6 +39,28 @@ export default function FAQPage() {
           question: "Can I use this service if I already have a financial advisor?",
           answer:
             "Yes. You do not need to change advisors to request a tax planning review. When appropriate, planning findings may be coordinated with your existing financial advisor, CPA, attorney, or other professionals.",
+        },
+      ],
+    },
+    {
+      title: "Accounting and Bookkeeping",
+      description: "How proposed business memberships work and how to discuss your books.",
+      questions: [
+        {
+          question: "What does monthly bookkeeping include?",
+          answer: "Business Essential includes monthly bookkeeping, bank reconciliation and monthly financial statements. We confirm the accounts covered and any catch-up work before onboarding.",
+        },
+        {
+          question: "Can I combine bookkeeping, tax preparation and planning?",
+          answer: "Yes. The proposed business memberships pair monthly accounting with annual tax preparation within the agreed scope. Strategy reviews are annual for Business Essential, quarterly for Business Advanced and monthly for Business Private.",
+        },
+        {
+          question: "How can I discuss the proposed business fees?",
+          answer: "Choose Accounting and bookkeeping in the assessment. Tell us about your current books and review needs. We confirm service availability, scope and final pricing before enrollment.",
+        },
+        {
+          question: "Where do I share receipts and statements?",
+          answer: "Once invited, use Client Login to access the business named in your document request. Keep financial documents out of the public assessment and ordinary email.",
         },
       ],
     },

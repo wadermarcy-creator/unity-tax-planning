@@ -4,5 +4,10 @@
       "path": "/api/prospect-followups",
       "schedule": "0 13 * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "development/phase-2-accounting-portal": false
+    }
+  }
 }

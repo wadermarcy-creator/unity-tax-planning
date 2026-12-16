@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { GeneratedCampaign } from "@/components/mission-control/campaigns/types";
 
 type CampaignDetailsProps = {
@@ -53,12 +52,12 @@ export default function CampaignDetails({
               {generatedCampaign.name}
             </h2>
 
-            <Link
+            <a
               href={publicUrl}
               className="mt-3 inline-block text-sm font-bold text-blue-200 hover:text-white"
             >
               {publicUrl}
-            </Link>
+            </a>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">

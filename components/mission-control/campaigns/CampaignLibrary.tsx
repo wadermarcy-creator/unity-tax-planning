@@ -223,12 +223,12 @@ export default function CampaignLibrary({
                   </div>
 
                   <div className="flex shrink-0 flex-col gap-3 sm:flex-row xl:flex-col">
-                    <Link
+                    <a
                       href={getPublicLandingPagePath(campaign)}
                       className="rounded-2xl bg-blue-600 px-5 py-3 text-center text-sm font-black text-white shadow-lg shadow-blue-950/30 hover:bg-blue-500"
                     >
                       View Landing Page
-                    </Link>
+                    </a>
 
                     <Link
                       href={`/mission-control/marketing/campaigns/${campaign.id}`}

@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local Supabase CLI state and generated keys
+/supabase/.temp/
+/supabase/.branches/
+/supabase/.env*
