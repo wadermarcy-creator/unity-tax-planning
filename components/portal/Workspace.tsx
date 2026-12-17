@@ -183,6 +183,7 @@ function EntityWorkspace({ entityId, role, userId }: Props) {
       {data && active && (
         <WorkConversation
           key={active}
+          lastActivity={data.items.find((item) => item.id === active)?.updated_at}
           entityId={entityId}
           itemId={active}
           role={role}

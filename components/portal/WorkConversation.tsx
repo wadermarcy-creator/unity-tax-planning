@@ -20,6 +20,7 @@ type History = { item: WorkItem; entries: WorkEntry[] };
 type Props = {
   entityId: string;
   itemId: string;
+  lastActivity?: string;
   role: PortalRole;
   userId: string;
   docs: VaultChoice[];
@@ -30,15 +31,15 @@ type Props = {
 export default function WorkConversation({
   entityId,
   itemId,
+  lastActivity,
   role,
   userId,
   docs,
   onBack,
   onSaved,
 }: Props) {
-  const [history, setHistory] = useState<History | null>(null);
+  const [history, setHistory] = useState<(History & { more: boolean }) | null>(null);
   const [busy, setBusy] = useState(false);
-  const [more, setMore] = useState(false);
   const [message, setMessage] = useState("");
   const [revision, setRevision] = useState(0);
   const [status, setStatus] = useState<Status | null>(null);
@@ -50,8 +51,20 @@ export default function WorkConversation({
     })
       .then((data) => {
         if (current) {
-          setHistory(data);
-          setMore(data.entries.length === 50);
+          setHistory((previous) => {
+            const last = data.entries.at(-1);
+            if (data.entries.length === 50 && previous && last) {
+              const boundary = previous.entries.findIndex((entry) => entry.id === last.id);
+              if (boundary >= 0) {
+                return {
+                  ...data,
+                  entries: [...data.entries, ...previous.entries.slice(boundary + 1)],
+                  more: previous.more,
+                };
+              }
+            }
+            return { ...data, more: data.entries.length === 50 };
+          });
         }
       })
       .catch(() => {
@@ -65,7 +78,7 @@ export default function WorkConversation({
     return () => {
       current = false;
     };
-  }, [entityId, itemId, revision]);
+  }, [entityId, itemId, lastActivity, revision]);
   async function earlier() {
     if (!history || busy) return;
     const last = history.entries.at(-1);
@@ -78,11 +91,14 @@ export default function WorkConversation({
         p_before: last.created_at,
         p_before_id: last.id,
       });
-      setHistory({
-        ...history,
-        entries: [...history.entries, ...next.entries],
+      setHistory((previous) => {
+        if (!previous || previous.entries.at(-1)?.id !== last.id) return previous;
+        return {
+          ...previous,
+          entries: [...previous.entries, ...next.entries],
+          more: next.entries.length === 50,
+        };
       });
-      setMore(next.entries.length === 50);
     } catch {
       setMessage("Earlier messages could not be loaded.");
     } finally {
@@ -144,7 +160,7 @@ export default function WorkConversation({
             {item.proposed_category && " · " + item.proposed_category}
           </div>
           {item.description && <p className={s.message}>{item.description}</p>}
-          {more && (
+          {history?.more && (
             <button className={s.link} disabled={busy} onClick={earlier}>
               Load earlier messages
             </button>

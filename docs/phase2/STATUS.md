@@ -1,6 +1,6 @@
 # Phase 2 review checklist
 
-**December 16, 2026 — Ready for the owner's local walkthrough.** A synthetic client signed in with MFA, viewed a paid $699 sandbox invoice and opened its Stripe invoice page. The owner chose a free review site on the Mac. Hosted card entry, notification redelivery and the production readiness review remain open.
+**December 16, 2026 — Shared professional demo available.** The hosted accountant demo uses its own database and a portal-only web deployment. An assigned professional can work with five fictional clients. A separate client login supports two-sided message testing. The Mac billing review also verified a paid $699 sandbox invoice. Hosted card entry, notification redelivery and production readiness remain open.
 
 ## Completed
 
@@ -21,6 +21,7 @@
 | Dependency review | Updated the locked development dependencies cross-spawn and minimatch within their existing ranges. After a clean install, both the full npm audit and the production-only audit reported zero known advisories. |
 | Public pages and assessment | Verified existing tax prices, proposed business prices, homepage design continuity, canonical routes, compatibility with older assessment submissions and notification privacy. Tested desktop and 390-pixel mobile layouts. Browser history and private navigation were checked with a local analytics stand-in. |
 | Portal interface | Exercised the real local sign-in and recovery forms. Exercised signed-in client, professional, owner and unassigned screens with synthetic browser fixtures. |
+| Shared accountant demo | Verified five assigned client workspaces, separate professional and client MFA logins, two-way messages, approved financial statements and authenticated document download. The professional can see service delivery for assigned clients. Firm billing, access administration and unrelated entities are restricted. |
 | Local identity, database and storage | Verified an actual invite delivered to a local mail sink, password setup and recovery with an enrolled authenticator, MFA enforcement, a private file upload/scan/download and denial after access revocation. Verified expired and single-use links and denial of direct or cross-entity file access. |
 | Scanner and recovery | Tested clean and detected outcomes with ClamAV and a harmless signature. Restored a synthetic database record and the matching object bytes into independent local destinations. [Vault checks](vault-operations.md) |
 | Billing and financial operations | Exercised contract-based amounts, division allocations, partial refunds, duplicate events and role restrictions with fixtures and SQL. In the local review, Stripe’s Billing API collected a $699 sandbox payment against the test terms. A signed event populated the invoice. Client Billing displayed $699 paid and $0 outstanding. The invoice link opened in Stripe. The original Checkout session expired unpaid. See [billing verification](billing.md). |
@@ -29,7 +30,8 @@
 
 - [ ] **Owner walkthrough on the Mac** — sign in as the client, find the next action in the sample household, reply to an accounting question, and open the paid invoice from Billing. Record anything a client would need help finding.
 - [ ] **Unity and Amanda** — confirm service scope and capacity, annual tax preparation charges, compensation per engagement, contractor terms, and the approved business membership prices.
-- [ ] **Isolated hosted staging** — provision a review environment with dedicated nonproduction database, Auth, private Storage, mail sink, scanner and Stripe credentials. The existing Vercel preview shares production configuration. This branch disables its automatic deployment. [Environment setup](setup.md)
+- [x] **Shared accountant walkthrough environment** — created an independent web project, invite-only Auth, private Storage and a dedicated $10/month test database. Its records and login cards are synthetic. The original website’s shared preview remains disabled for this branch.
+- [ ] **Hosted staging for the release** — configure a test email sink, continuously operated scanner and dedicated Stripe sandbox integration for a full release rehearsal. The accountant demo serves pre-scanned sample documents. [Environment setup](setup.md)
 - [ ] **Hosted Stripe rehearsal** — complete a fresh payment through the customer-facing Checkout card form. Verify redelivery after a temporary webhook failure, a single invoice after retries, a failed renewal, refunds and cancellation. Confirm the Unity merchant details, bank account and applicable billing configuration in Stripe before authorizing live charges.
 - [ ] **Operational and privacy review** — verify encryption and TLS across the deployed environment, retention/holds, session limits, scanner signature updates, monitoring and a full restore of both the hosted database and object bytes. Confirm privacy, consent, staff access and incident response procedures.
 - [ ] **Owner approval** — review the PR, SQL installation, restoration and rollback plan and authorize the scope of the production release. Live billing, real invitations, actual document uploads and production deployment each remain gated.
