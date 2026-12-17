@@ -1,37 +1,30 @@
 import type { Metadata } from "next";
 import { defaultSharingImage } from "@/lib/metadata";
 
+const title = "Tax Preparation, Planning & Bookkeeping Pricing | Unity Tax & Accounting";
+const description =
+  "Request a tax preparation quote, compare tax planning fees, or explore proposed pricing for monthly bookkeeping and business memberships.";
+
 export const metadata: Metadata = {
-  title: "Tax Planning Pricing",
-
-  description:
-    "Review pricing for the Tax Blind Spot Review, comprehensive tax planning, and advanced family office-style tax planning coordination.",
-
-  alternates: {
-    canonical: "/pricing",
-  },
-
+  title: { absolute: title },
+  description,
+  alternates: { canonical: "/pricing" },
   openGraph: {
-    images: [defaultSharingImage],
-    title: "Tax Planning Pricing | Unity Tax Planning",
-    description:
-      "Compare tax planning engagement options for high-income families, business owners, retirees, investors, and complex planning situations.",
+    title,
+    description,
     url: "/pricing",
+    siteName: "Unity Tax & Accounting",
     type: "website",
+    images: [defaultSharingImage],
   },
-
   twitter: {
     card: "summary_large_image",
-    title: "Tax Planning Pricing | Unity Tax Planning",
-    description:
-      "Compare tax planning engagement options for high-income families, business owners, retirees, investors, and complex planning situations.",
+    title,
+    description,
+    images: [defaultSharingImage],
   },
 };
 
-export default function PricingLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function PricingLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }

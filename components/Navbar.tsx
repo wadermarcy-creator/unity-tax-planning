@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 const navItems = [
+  { label: "Services", href: "/#services" },
   { label: "How It Works", href: "/how-it-works" },
   { label: "Samples", href: "/example-plans" },
   { label: "Insights", href: "/insights" },
@@ -23,7 +24,7 @@ export default function Navbar() {
               <Image src="/unity-tax-accounting-logo.png" alt="Unity Tax &amp; Accounting" width={3360} height={1892} sizes="(min-width: 640px) 142px, 114px" className="h-16 w-auto object-contain sm:h-20" />
             </Link>
 
-        <nav className="hidden items-center gap-4 lg:gap-5 text-sm font-semibold text-slate-300 md:flex">
+        <nav className="hidden items-center gap-4 lg:gap-5 text-sm font-semibold text-slate-300 lg:flex">
           {navItems.map((item) => (
             <Link
               key={item.href}
@@ -37,7 +38,7 @@ export default function Navbar() {
 
         <Link
           href="/tax-opportunity-scan"
-          className="hidden rounded-full bg-[#d6bc87] px-6 py-3 text-sm font-bold text-[#030817] shadow-sm transition hover:bg-[#f8f5ef] md:inline-flex"
+          className="hidden rounded-full bg-[#d6bc87] px-6 py-3 text-sm font-bold text-[#030817] shadow-sm transition hover:bg-[#f8f5ef] lg:inline-flex"
         >
           Start My Assessment
         </Link>
@@ -45,8 +46,8 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setIsOpen((current) => !current)}
-          className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white md:hidden"
-          aria-label="Open navigation menu"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white lg:hidden"
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isOpen}
         >
           <span className="flex flex-col gap-1.5">
@@ -58,7 +59,7 @@ export default function Navbar() {
       </div>
 
       {isOpen && (
-        <div className="border-t border-white/10 bg-[#10243b] px-6 py-5 md:hidden">
+        <div className="border-t border-white/10 bg-[#10243b] px-6 py-5 lg:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-3">
             {navItems.map((item) => (
               <Link
