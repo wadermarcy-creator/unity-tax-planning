@@ -18,22 +18,27 @@ export default function FAQPage() {
     {
       title: "Understanding the Service",
       description:
-        "What Unity Tax Planning does, who it is designed for, and how it differs from traditional tax preparation.",
+        "How to ask about filing a return, planning ahead or keeping your business books current.",
       questions: [
         {
-          question: "Is this tax preparation?",
+          question: "Can you prepare my return if I only need help filing?",
           answer:
-            "No. Tax preparation is primarily focused on accurately reporting transactions and filing a tax return after the year has ended. Unity Tax Planning focuses on identifying proactive planning opportunities before important decisions are finalized.",
+            "Yes. Individuals and families can request a quote for tax preparation on its own. We confirm which federal, state or business returns you need and the fee before you engage us. Annual return preparation is also included in ongoing tax planning memberships within the agreed scope.",
         },
         {
-          question: "Do you replace my CPA or tax preparer?",
+          question: "Can I keep my current CPA or tax preparer?",
           answer:
-            "No. The goal is to work alongside your existing CPA or tax preparer. A planning engagement may produce recommendations, calculations, questions, and coordination notes that can be reviewed with the professional responsible for preparing your return.",
+            "Yes. If you engage us for planning, we can coordinate recommendations with your preparer when you authorize it. Your agreement identifies who will prepare each return.",
+        },
+        {
+          question: "Can I ask about bookkeeping on its own?",
+          answer:
+            "Yes. You can ask about monthly bookkeeping for your business on its own or alongside tax planning and return preparation. We review your accounts, discuss the reports you need, and confirm availability, scope and fees before work begins.",
         },
         {
           question: "Who is this service best for?",
           answer:
-            "The service is generally best suited for business owners, high-income families, pre-retirees, retirees, investors with taxable accounts, charitable families, and people preparing for a major sale or capital gain.",
+            "Individuals and families can get help with their annual return. Business owners can ask about keeping their books current and coordinating personal and business filings. A planning review can also help with decisions such as selling a business or drawing retirement income.",
         },
         {
           question: "Can I use this service if I already have a financial advisor?",
@@ -80,7 +85,7 @@ export default function FAQPage() {
         "How pricing works and what determines the appropriate level of planning.",
       questions: [
         {
-          question: "How much does tax planning cost?",
+          question: "How much does a one-time tax planning review cost?",
           answer:
             "The Tax Blind Spot Review starts at $995. Comprehensive Tax Planning starts at $3,500. Advanced planning and family office-style coordination are custom engagements based on complexity and scope.",
         },
@@ -112,9 +117,9 @@ export default function FAQPage() {
             "No. Tax planning may identify opportunities, risks, tradeoffs, and timing strategies, but no specific savings or tax result can be guaranteed. Actual outcomes depend on your full circumstances, implementation, tax law, and the positions taken on your tax return.",
         },
         {
-          question: "Do you provide legal or accounting advice?",
+          question: "Who handles legal documents and tax filings?",
           answer:
-            "Unity Tax Planning does not replace legal counsel or the tax professional responsible for preparing and signing your return. Legal documents should be prepared or reviewed by a qualified attorney, and tax filing positions should be confirmed with the appropriate tax professional.",
+            "A qualified attorney should prepare or review legal documents. For tax filings, your engagement identifies the returns your preparer will handle. If you work with a separate preparer, that professional confirms the positions taken on your return.",
         },
         {
           question: "Can you communicate directly with my CPA or attorney?",

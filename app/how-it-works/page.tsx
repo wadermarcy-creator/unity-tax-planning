@@ -331,22 +331,23 @@ export default function HowItWorksPage() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-14 max-w-4xl">
             <p className="mb-4 text-sm font-black uppercase tracking-[0.24em] text-[#d6bc87] sm:text-base">
-              What This Is Not
+              Engagement scope
             </p>
 
             <h2 className="text-4xl font-black tracking-tight sm:text-5xl md:text-7xl">
-              Clear boundaries help create better expectations.
+              What does your planning engagement cover?
             </h2>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
             <article className="rounded-[2rem] border-2 border-slate-700 bg-[#19334e] p-8 shadow-xl sm:p-9">
-              <h3 className="mb-5 text-2xl font-black">Not Tax Preparation</h3>
+              <h3 className="mb-5 text-2xl font-black">Planning and filing</h3>
 
               <p className="text-lg font-medium leading-8 text-slate-300">
-                The service is not limited to preparing and filing a prior-year
-                return. The primary focus is proactive planning before decisions
-                are finalized.
+                A one-time planning review helps you weigh upcoming tax decisions.
+                If you need a return prepared, you can request a separate filing
+                quote. Ongoing tax planning memberships include annual preparation
+                for the returns listed in your agreement.
               </p>
             </article>
 

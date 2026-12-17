@@ -158,8 +158,11 @@
   line-height: 1.65;
 }
 
-.serviceLink {
+.servicePrice {
   margin-top: auto;
+  color: var(--gold);
+  font-size: .95rem;
+  line-height: 1.5;
 }
 
 .serviceLink span, .button span, .planningLinks span {
@@ -216,7 +219,7 @@
 
   .service p {
     max-width: 62ch;
-    margin-block: 10px 4px;
+    margin-block: 10px;
   }
 
   .planningDetail > p {

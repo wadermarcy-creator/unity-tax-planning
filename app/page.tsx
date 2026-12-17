@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import DisclosureFooter from "@/components/DisclosureFooter";
 import Navbar from "@/components/Navbar";
+import { bookkeepingMonthlyFee, businessMemberships } from "@/lib/business-memberships";
 import { defaultSharingImage } from "@/lib/metadata";
+import { dollars, pricingCategories, taxMemberships } from "@/lib/service-pricing";
 import styles from "./home.module.css";
 
 const title = "Tax Preparation, Planning & Bookkeeping | Unity Tax & Accounting";
@@ -25,27 +27,23 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: [defaultSharingImage] },
 };
 
-const serviceEmail = "mailto:wade@unitytaxplanning.com";
-const services = [
-  {
-    title: "Tax preparation",
-    description: "Filing on your own or with a spouse? We help individuals and families prepare their annual returns. Business owners can ask about coordinating personal and business filings.",
-    href: serviceEmail + "?subject=Tax%20preparation%20inquiry",
-    link: "Email about filing",
+const services = {
+  preparation: {
+    description: "Get help preparing your individual, joint or business return. We’ll review the type of return and states involved before quoting a fee.",
+    price: "Quoted per return",
+    link: "Request a filing quote",
   },
-  {
-    title: "Tax planning",
-    description: "Before you sell a business, draw from retirement accounts, or receive a large bonus, we can estimate the tax impact and help you compare your options.",
-    href: "/tax-opportunity-scan",
-    link: "Start the tax assessment",
+  planning: {
+    description: "Compare the tax impact of a business sale, retirement withdrawals or a bonus. Choose a one-time review or year-round planning with annual tax preparation.",
+    price: `Memberships from ${dollars.format(taxMemberships[0].monthlyFee)}/month plus an initial fee`,
+    link: "Compare planning fees",
   },
-  {
-    title: "Accounting & bookkeeping",
-    description: "If you run a business, ask about monthly transaction review, bank reconciliations, and financial statements. We’ll discuss what your books need and confirm availability and fees.",
-    href: serviceEmail + "?subject=Monthly%20bookkeeping%20inquiry",
-    link: "Email about bookkeeping",
+  accounting: {
+    description: `Choose monthly bookkeeping on its own or get bookkeeping, tax preparation and planning together with Business Essential for ${dollars.format(businessMemberships[0].monthlyFee)}/month plus onboarding.`,
+    price: `Proposed rates from ${dollars.format(bookkeepingMonthlyFee)}/month for bookkeeping`,
+    link: "Compare business plans",
   },
-];
+};
 
 export default function Home() {
   return (
@@ -62,7 +60,7 @@ export default function Home() {
                 or keep your business books current month by month.
               </p>
               <div className={styles.actions}>
-                <a className={styles.button} href="#services">Explore services <span aria-hidden="true">↓</span></a>
+                <a className={styles.button} href="#services">Services &amp; pricing <span aria-hidden="true">↓</span></a>
                 <a className={styles.textLink} href="https://calendly.com/wade-unitytaxplanning/30min">Book a tax review</a>
               </div>
             </div>
@@ -76,12 +74,13 @@ export default function Home() {
           <div className={styles.sectionInner}>
             <h2 id="services-heading">How can we help?</h2>
             <div className={styles.serviceGrid}>
-              {services.map((service) => (
-                <article key={service.title} className={styles.service}>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                  <Link className={styles.serviceLink} href={service.href}>
-                    {service.link} <span aria-hidden="true">→</span>
+              {pricingCategories.map(({ id, name, href }) => (
+                <article key={id} className={styles.service}>
+                  <h3>{name}</h3>
+                  <p>{services[id].description}</p>
+                  <strong className={styles.servicePrice}>{services[id].price}</strong>
+                  <Link className={styles.serviceLink} href={href}>
+                    {services[id].link} <span aria-hidden="true">→</span>
                   </Link>
                 </article>
               ))}
@@ -98,7 +97,7 @@ export default function Home() {
             <div className={styles.planningDetail}>
               <p>A one-time review can help you weigh a decision like selling your business. An ongoing membership pairs annual tax preparation with planning conversations throughout the year.</p>
               <div className={styles.planningLinks}>
-                <Link href="/pricing">Compare planning fees <span aria-hidden="true">→</span></Link>
+                <Link href="/tax-opportunity-scan">Start the tax assessment <span aria-hidden="true">→</span></Link>
                 <Link href="/example-plans">Browse sample tax plans <span aria-hidden="true">→</span></Link>
               </div>
             </div>
