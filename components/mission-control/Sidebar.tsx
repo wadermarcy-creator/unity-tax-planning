@@ -35,7 +35,7 @@ export default function Sidebar() {
         href="/mission-control"
         className="mb-6 block rounded-[1.5rem] border border-[#d6bc87]/30 bg-white/5 p-5 transition hover:border-[#d6bc87]/60 hover:bg-white/10"
       >
-        <Image src="/unity-tax-logo.PNG" alt="Unity Tax Planning" width={1664} height={928} className="mb-3 h-16 w-auto object-contain" />
+        <Image src="/unity-tax-accounting-logo.png" alt="Unity Tax &amp; Accounting" width={3360} height={1892} sizes="114px" className="mb-3 h-16 w-auto object-contain" />
 
         <h1 className="mt-2 font-serif text-2xl font-normal leading-none text-white">
           Mission Control

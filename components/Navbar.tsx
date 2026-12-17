@@ -20,7 +20,7 @@ export default function Navbar() {
     <header className="border-b border-white/10 bg-[#10243b]">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
         <Link href="/" className="flex items-center gap-3">
-              <Image src="/unity-tax-logo.PNG" alt="Unity Tax Planning" width={1664} height={928} className="h-16 w-auto object-contain sm:h-20" />
+              <Image src="/unity-tax-accounting-logo.png" alt="Unity Tax &amp; Accounting" width={3360} height={1892} sizes="(min-width: 640px) 142px, 114px" className="h-16 w-auto object-contain sm:h-20" />
             </Link>
 
         <nav className="hidden items-center gap-4 lg:gap-5 text-sm font-semibold text-slate-300 md:flex">

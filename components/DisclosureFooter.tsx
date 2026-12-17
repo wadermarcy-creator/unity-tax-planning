@@ -10,7 +10,7 @@ export default function DisclosureFooter() {
         <div className="mb-10 grid gap-8 border-b border-slate-800 pb-10 lg:grid-cols-[1fr_auto] lg:items-start">
           <div>
             <Link href="/" className="inline-flex items-center gap-3">
-              <Image src="/unity-tax-logo.PNG" alt="Unity Tax Planning" width={1664} height={928} className="h-16 w-auto object-contain sm:h-20" />
+              <Image src="/unity-tax-accounting-logo.png" alt="Unity Tax &amp; Accounting" width={3360} height={1892} sizes="(min-width: 640px) 142px, 114px" className="h-16 w-auto object-contain sm:h-20" />
             </Link>
 
             <p className="mt-5 max-w-2xl text-sm font-medium leading-7 text-slate-400">
