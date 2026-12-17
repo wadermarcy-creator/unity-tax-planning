@@ -1,0 +1,235 @@
+.home {
+  --ink: #10243b;
+  --gold: #80612d;
+  --ivory: #f8f5ef;
+  --rule: #d9d0c0;
+  color: var(--ink);
+  background: var(--ivory);
+}
+
+.home h1, .home h2, .home h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.home a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
+
+.hero {
+  border-bottom: 1px solid var(--rule);
+}
+
+.heroInner, .sectionInner, .planningInner {
+  width: min(100% - clamp(40px, 8vw, 112px), 1216px);
+  margin-inline: auto;
+}
+
+.heroInner {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  align-items: center;
+  gap: clamp(40px, 5vw, 82px);
+  padding-block: clamp(40px, 4.5vw, 72px);
+}
+
+.eyebrow {
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.intro h1 {
+  margin-block: 20px;
+  font-size: clamp(3.2rem, 5.35vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -.052em;
+}
+
+.intro em {
+  color: var(--gold);
+}
+
+.lead, .planningDetail > p {
+  max-width: 49ch;
+  font-size: clamp(1.03rem, 1.4vw, 1.15rem);
+  line-height: 1.65;
+}
+
+.lead, .service p {
+  color: #405064;
+}
+
+.actions, .planningLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  margin-top: 26px;
+}
+
+.actions a, .serviceLink, .planningLinks a {
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.button, .textLink, .serviceLink, .planningLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: .65em;
+  min-height: 44px;
+}
+
+.button {
+  padding: 12px 20px;
+  border-radius: 5px;
+  color: white;
+  background: var(--ink);
+}
+
+.button:hover {
+  background: #24405c;
+}
+
+.textLink, .planningLinks a {
+  text-decoration: underline;
+  text-decoration-color: #b9a681;
+  text-underline-offset: .3em;
+}
+
+.textLink:hover, .serviceLink:hover, .planningLinks a:hover {
+  text-decoration: underline;
+  text-underline-offset: .3em;
+  text-decoration-color: currentColor;
+}
+
+.photograph {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  background: #e4d8bd;
+  box-shadow: 9px 9px 0 #e6ddcb;
+}
+
+.photograph img {
+  object-fit: cover;
+}
+
+.services {
+  padding-block: clamp(48px, 5.4vw, 84px);
+  background: #fffefa;
+  scroll-margin-top: 16px;
+}
+
+.services h2, .planning h2 {
+  font-size: clamp(2.3rem, 3.7vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+}
+
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 3vw, 48px);
+  margin-top: 32px;
+}
+
+.service {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 20px;
+  border-top: 2px solid #c9b58c;
+}
+
+.service h3 {
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.service p {
+  margin-block: 14px 12px;
+  max-width: 43ch;
+  line-height: 1.65;
+}
+
+.serviceLink {
+  margin-top: auto;
+}
+
+.serviceLink span, .button span, .planningLinks span {
+  font-size: 1.15em;
+}
+
+.planning {
+  background: #eae4d8;
+}
+
+.planningInner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(40px, 7vw, 100px);
+  padding-block: clamp(52px, 6vw, 94px);
+}
+
+.planning h2 {
+  max-width: 17ch;
+  margin-top: 14px;
+}
+
+.planning em {
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.planningLinks {
+  gap: 4px 26px;
+  margin-top: 16px;
+}
+
+@media (max-width: 799px) {
+  .heroInner, .planningInner {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .intro h1 {
+    font-size: clamp(3.2rem, 9vw, 4.5rem);
+  }
+
+  .photograph {
+    aspect-ratio: 2.25;
+    box-shadow: 5px 5px 0 #e6ddcb;
+  }
+
+  .serviceGrid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-top: 24px;
+  }
+
+  .service p {
+    max-width: 62ch;
+    margin-block: 10px 4px;
+  }
+
+  .planningDetail > p {
+    max-width: 62ch;
+  }
+}
+
+@media (max-width: 380px) {
+  .intro h1 {
+    font-size: 2.8rem;
+  }
+
+  .actions {
+    gap: 6px 14px;
+  }
+}

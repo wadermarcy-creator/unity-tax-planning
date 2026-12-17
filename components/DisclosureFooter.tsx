@@ -14,9 +14,8 @@ export default function DisclosureFooter() {
             </Link>
 
             <p className="mt-5 max-w-2xl text-sm font-medium leading-7 text-slate-400">
-              Proactive tax planning for business owners, high-income families,
-              retirees, investors, and individuals approaching important
-              financial decisions.
+              Tax preparation and year-round planning for individuals and families.
+              Accounting and bookkeeping inquiries for business owners.
             </p>
           </div>
 
